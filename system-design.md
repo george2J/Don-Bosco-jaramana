@@ -8,6 +8,8 @@
 - email
 - password
 - role
+- created_at
+- updated_at
 
 ### courses
 - id
@@ -16,6 +18,8 @@
 - start_date
 - capacity
 - status
+- created_at
+- updated_at
 
 ### course_applications
 - id
@@ -31,20 +35,24 @@
 - availability
 - notes
 - status
+- created_at
+- updated_at
 
 ### interview_questions
 - id
 - course_id
 - question
 - type
+- created_at
 
 ### interviews
 - id
 - application_id
 - interviewer_id
-- date
+- scheduled_at
 - status
 - notes
+- created_at
 
 ### interview_answers
 - id
