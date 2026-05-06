@@ -7,6 +7,7 @@
 - نبدأ بـ Database ثم Backend ثم Filament ثم Features
 - لا ننتقل لمرحلة قبل إتمام السابقة
 - MVP أولاً ثم الإضافات
+- كل Feature يجب أن يمر: DB → Logic → Filament → Testing
 
 ---
 
@@ -14,12 +15,13 @@
 
 ## 📌 مسؤوليات عامة:
 - مراجعة Database
-- ضبط Workflow + Status
+- ضبط Workflow + Status (Enums)
 - Code Review يومي
 - حل المشاكل
-- دمج المشروع
+- دمج المشروع (Git)
+- التأكد من الالتزام بـ MVP
 
-## 🗓️ التوزيع:
+## 🗓 التوزيع:
 
 ### Day 1
 - شرح المشروع + Workflow + توزيع الفريق
@@ -31,16 +33,16 @@
 - إعداد Laravel + Filament + Git Structure
 
 ### Day 5–6
-- مراجعة Migrations + Models
+- مراجعة Migrations + Models + تثبيت DB
 
 ### Day 7–10
 - متابعة Resources + ضبط العلاقات
 
 ### Day 11–14
-- مراجعة Interviews + Decision Logic
+- مراجعة Interviews + Decision Logic + Roles
 
 ### Day 15–18
-- تحسين UX + Debug + إضافات
+- تحسين UX + Debug + إضافات + تجهيز العرض
 
 ---
 
@@ -51,11 +53,12 @@
 - Migrations
 - Relationships
 - Enums
+- Soft Deletes
 
-## 🗓️:
+## 🗓:
 
 ### Day 2–3
-- كتابة Schema كامل
+- كتابة Schema كامل (كل الجداول)
 
 ### Day 4
 - إنشاء Models + Migrations
@@ -63,14 +66,20 @@
 ### Day 5–6
 - تعديل Migrations + تشغيل DB
 
+### Day 6–7
+- تطبيق SoftDeletes على Applications
+
 ### Day 7–8
 - إضافة Relationships
 
 ### Day 9–10
-- تحسين Status + Validation
+- تحسين Status + Validation Backend
 
-### Day 11–14
-- دعم Interviews + Decisions
+### Day 11–12
+- Roles & Permissions (Spatie)
+
+### Day 13–14
+- دعم Interviews + Decisions Logic
 
 ### Day 15–18
 - Fix Bugs + تحسين الأداء
@@ -83,26 +92,28 @@
 - Resources
 - Tables + Forms
 - Filters + Badges
+- Dashboard
+- Reports
 
-## 🗓️:
+## 🗓:
 
 ### Day 5–6
-- Courses Resource
+- Courses Resource (CRUD كامل)
 
 ### Day 7–8
 - Applications Resource
 
 ### Day 9–10
-- Filters + Status + Actions
+- Filters + Status + Actions (تغيير الحالة)
 
 ### Day 11–12
-- Interviews Resource
+- Interviews Resource + Relation Managers
 
 ### Day 13–14
-- Admission Decisions Resource
+- Admission Decisions Resource + Reports
 
 ### Day 15–18
-- تحسين UI + Dashboard
+- تحسين UI + Dashboard + Badges + Colors
 
 ---
 
@@ -111,9 +122,9 @@
 ## 📌 مسؤوليات:
 - صفحة التسجيل العامة
 - Validation
-- UX بسيط
+- UX
 
-## 🗓️:
+## 🗓:
 
 ### Day 6–7
 - تصميم صفحة التسجيل
@@ -122,13 +133,13 @@
 - ربطها مع DB
 
 ### Day 10–11
-- Validation
+- Validation (Frontend + Backend)
 
 ### Day 12–14
-- صفحة نجاح (Submission Success)
+- صفحة نجاح + تحسين تجربة المستخدم
 
 ### Day 15–18
-- تحسين UI
+- تحسين UI + تجربة الاستخدام
 
 ---
 
@@ -138,8 +149,9 @@
 - Interview Questions
 - Interviews
 - Answers
+- Recommendation Logic
 
-## 🗓️:
+## 🗓:
 
 ### Day 8–9
 - Interview Questions
@@ -148,13 +160,13 @@
 - Interviews (Scheduling)
 
 ### Day 12–13
-- Interview Answers
+- Interview Answers + Scoring
 
 ### Day 14
-- Recommendation Logic
+- Recommendation Logic (قبول/رفض/احتياط)
 
 ### Day 15–18
-- تحسين + ربط مع Decision
+- ربط كامل مع Decision + تحسين
 
 ---
 
@@ -164,23 +176,53 @@
 - Testing
 - إدخال بيانات
 - كشف الأخطاء
+- Validation Testing
 
-## 🗓️:
+## 🗓:
 
 ### Day 7–10
 - اختبار التسجيل + Applications
 
 ### Day 11–14
-- اختبار المقابلات
+- اختبار المقابلات + القرارات
 
 ### Day 15–18
-- اختبار كامل النظام + تقارير
+- اختبار كامل النظام + تقارير Bugs
+
+---
+
+# 🧱 System Quality & Enhancements
+
+## 🔐 Roles & Permissions (Day 11–12)
+- استخدام Spatie Permission
+- Roles:
+  - Admin
+  - Admission Officer
+  - Interviewer
+
+## 🧹 Soft Deletes (Day 6–7)
+- تطبيق SoftDeletes على Applications
+
+## 🧪 Validation Rules (Day 8–10)
+- لكل Form (Frontend + Backend)
+
+## 📊 Reports (Day 13–14)
+- عدد الطلبات
+- المقبولين
+- المرفوضين
+- المقابلات
+
+## 🎨 UX Improvements (Day 15–18)
+- Badges للحالات
+- ألوان واضحة
+- ترتيب البيانات
+- تحسين تجربة المستخدم
 
 ---
 
 # 🚀 Extra Features (مهم للفوز)
 
-## 🗓️ Day 15–18
+## 🗓 Day 15–18
 
 ### 1. WhatsApp Button
 - رابط wa.me مع نص جاهز
@@ -195,26 +237,23 @@
 - ترتيب المتقدمين حسب التقييم
 
 ### 5. Dashboard تحسين
-- إحصائيات:
-  - عدد الطلبات
-  - المقبولين
-  - المقابلات
+- إحصائيات عامة
 
 ---
 
 # 📊 Milestones
 
 ## ✅ Day 6
-✔ Database + Models جاهزين
+✔️ Database + Models جاهزين
 
 ## ✅ Day 10
-✔ Applications System كامل
+✔️ Applications System كامل
 
 ## ✅ Day 14
-✔ Interviews + Decisions جاهزين
+✔️ Interviews + Decisions جاهزين
 
 ## ✅ Day 18
-✔ مشروع كامل + تحسينات
+✔️ مشروع كامل + تحسينات
 
 ---
 
@@ -223,6 +262,7 @@
 - ❌ لا نبدأ إضافات قبل MVP
 - ❌ لا نغير DB بعد يوم 6
 - ❌ كل Feature لازم يخلص 100%
+- ❌ لا يتم Push بدون Pull
 
 ---
 
@@ -233,6 +273,7 @@
 - مربوط بقاعدة البيانات
 - ظاهر في Filament
 - تم اختباره
+- له UI واضح
 
 ---
 
@@ -241,13 +282,15 @@
 - Standup يومي (10 دقائق)
 - Leader يراجع الكود
 - Git commit يومي
+- Pull قبل أي شغل
 
 ---
 
 # 🎯 Goal
 
 إنشاء نظام:
-✔ واضح  
-✔ منظم  
-✔ يشبه الأنظمة الحقيقية  
-✔ يحقق أعلى تقييم
+✔️ واضح  
+✔️ منظم  
+✔️ واقعي  
+✔️ قابل للتوسع  
+✔️ يحقق أعلى تقييم
