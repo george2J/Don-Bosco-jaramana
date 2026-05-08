@@ -46,7 +46,7 @@
 
 ---
 
-# 👨‍💻 Dev1 (Backend)
+# 👨‍💻 Dev1 (Backend) diana
 
 ## 📌 مسؤوليات:
 - Models
@@ -86,7 +86,7 @@
 
 ---
 
-# 👨‍💻 Dev2 (Filament)
+# 👨‍💻 Dev2 (Filament) george
 
 ## 📌 مسؤوليات:
 - Resources
@@ -117,7 +117,7 @@
 
 ---
 
-# 👨‍💻 Dev3 (Frontend)
+# 👨‍💻 Dev3 (Frontend) maria
 
 ## 📌 مسؤوليات:
 - صفحة التسجيل العامة
@@ -143,7 +143,7 @@
 
 ---
 
-# 👨‍💻 Dev4 (Interviews)
+# 👨‍💻 Dev4 (Interviews) zain
 
 ## 📌 مسؤوليات:
 - Interview Questions
@@ -170,7 +170,7 @@
 
 ---
 
-# 🧪 Dev5 (QA)
+# 🧪 Dev5 (QA) naya
 
 ## 📌 مسؤوليات:
 - Testing
