@@ -4,7 +4,7 @@
 
 1. New (جديد)
 2. Under Review (قيد المراجعة)
-3. Qualified (مؤهل للمقابلة)
+3. Eligible for Interview (مؤهل للمقابلة)
 4. Contacted (تم التواصل)
 5. Interview Scheduled (مقابلة مجدولة)
 6. Interview Done (تمت المقابلة)
