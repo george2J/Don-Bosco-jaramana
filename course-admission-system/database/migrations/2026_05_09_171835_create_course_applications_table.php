@@ -18,7 +18,7 @@ return new class extends Migration
             ->cascadeOnDelete();
             $table->string("full_name");
             $table->string("phone");
-            $table->string("age")->nullable();
+            $table->unsignedTinyInteger("age")->nullable();
             $table->string("email")->nullable();
             $table->string("city");
             $table->string("education")->nullable();

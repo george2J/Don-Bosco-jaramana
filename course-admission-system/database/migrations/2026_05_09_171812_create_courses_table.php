@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string("name");
-            $table->string("description")->nullable();
+            $table->text("description")->nullable();
             $table->date("start_date");
             $table->integer("capacity")->default(0);
             $table->enum("status", [
@@ -23,6 +23,7 @@ return new class extends Migration
                 "closed",
                 "archived"
                 ])->default("draft");
+            $table->string('slug')->unique();
             $table->timestamps();
         });
     }

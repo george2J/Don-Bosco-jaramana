@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Support\Str;
 class Course extends Model
 {
     protected $fillable = [
@@ -11,7 +11,8 @@ class Course extends Model
         "description",
         "start_date",
         "capacity",
-        "status"
+        "status",
+        "slug"
     ];
 
     public function applications()
@@ -23,5 +24,13 @@ class Course extends Model
     {
         return $this->hasMany(InterviewQuestion::class);
     }
-
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($course) {
+       if (!$course->slug) {
+           $course->slug = Str::slug($course->name);
+         }
+      });
+    }
 }
