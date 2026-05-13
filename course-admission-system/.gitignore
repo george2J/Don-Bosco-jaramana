@@ -18,7 +18,9 @@
 /public/storage
 /storage/*.key
 /storage/pail
-/storage/logs/*.log
+/storage/logs/
+/storage/framework
+/storage/app/public
 /vendor
 Homestead.json
 Homestead.yaml
