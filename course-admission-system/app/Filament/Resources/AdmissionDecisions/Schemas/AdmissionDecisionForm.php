@@ -5,7 +5,6 @@ namespace App\Filament\Resources\AdmissionDecisions\Schemas;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -23,7 +22,9 @@ class AdmissionDecisionForm
                             ->relationship('application', 'full_name')
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->disabled(fn ($record) => $record !== null)
+                            ->dehydrated(),
 
                         Select::make('decision')
                             ->options([
@@ -34,7 +35,9 @@ class AdmissionDecisionForm
                             ->required(),
 
                         DateTimePicker::make('decided_at')
-                            ->seconds(false),
+                            ->default(now())
+                            ->disabled()     // يمنع التعديل اليدوي
+                            ->dehydrated(true),
 
                         Textarea::make('reason')
                             ->rows(3)

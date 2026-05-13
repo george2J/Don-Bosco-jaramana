@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class InterviewQuestion extends Model
 {
-    protected $fillable =[
+    protected $fillable = [
         "course_id",
         "question",
         "type",
     ];
+
     public function course()
     {
         return $this->belongsTo(Course::class);
     }
-
 }

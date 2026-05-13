@@ -18,7 +18,8 @@ return new class extends Migration
             ->cascadeOnDelete();
             $table->foreignId('question_id')
             ->constrained('interview_questions')
-            ->cascadeOnDelete();
+            ->cascadeOnDelete()
+            ->index();
             $table->text("answer")->nullable();
             $table->integer("score")->nullable();
             $table->timestamps();

@@ -12,7 +12,6 @@ class CourseApplication extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-
         'course_id',
         'full_name',
         'phone',
@@ -26,21 +25,26 @@ class CourseApplication extends Model
         'notes',
         'status',
     ];
+
     protected $casts = [
         'status' => ApplicationStatus::class,
     ];
+
     public function course()
     {
         return $this->belongsTo(Course::class);
     }
+
     public function interviews()
     {
         return $this->hasMany(Interview::class, 'application_id');
     }
+
     public function admissionDecision()
     {
         return $this->hasOne(AdmissionDecision::class, 'application_id');
     }
+
     public function allowedTransitions(): array
     {
         return match ($this->status) {
@@ -84,19 +88,25 @@ class CourseApplication extends Model
             default => [],
         };
     }
-    public function isFinalState(): bool
-    {
-        return in_array($this->status, [
-
-            ApplicationStatus::ACCEPTED,
-            ApplicationStatus::REJECTED,
-            ApplicationStatus::CANCELLED,
-
-        ]);
-    }
 
     public function canTransitionTo(ApplicationStatus $status): bool
     {
-        return in_array($status, $this->allowedTransitions());
+        return in_array($status, $this->allowedTransitions(), true);
+    }
+
+    public function isFinalState(): bool
+    {
+        return in_array($this->status, [
+            ApplicationStatus::ACCEPTED,
+            ApplicationStatus::REJECTED,
+            ApplicationStatus::CANCELLED,
+        ], true);
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return str($this->status->value)
+            ->replace('_', ' ')
+            ->title();
     }
 }

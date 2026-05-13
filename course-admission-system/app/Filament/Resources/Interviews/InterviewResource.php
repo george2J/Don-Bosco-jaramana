@@ -1,31 +1,71 @@
 <?php
 
 namespace App\Filament\Resources\Interviews;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Filament\Resources\Interviews\Pages\CreateInterview;
-use App\Filament\Resources\Interviews\Pages\EditInterview;
-use App\Filament\Resources\Interviews\Pages\ListInterviews;
-use App\Filament\Resources\Interviews\Pages\ViewInterview;
-use App\Filament\Resources\Interviews\Schemas\InterviewForm;
-use App\Filament\Resources\Interviews\Schemas\InterviewInfolist;
-use App\Filament\Resources\Interviews\Tables\InterviewsTable;
+
 use App\Models\Interview;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+use App\Filament\Resources\Interviews\Pages\CreateInterview;
+use App\Filament\Resources\Interviews\Pages\EditInterview;
+use App\Filament\Resources\Interviews\Pages\ListInterviews;
+use App\Filament\Resources\Interviews\Pages\ViewInterview;
+
+use App\Filament\Resources\Interviews\Schemas\InterviewForm;
+use App\Filament\Resources\Interviews\Schemas\InterviewInfolist;
+use App\Filament\Resources\Interviews\Tables\InterviewsTable;
 
 class InterviewResource extends Resource
 {
     protected static ?string $model = Interview::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static ?string $recordTitleAttribute = 'id';
+    protected static ?string $recordTitleAttribute = 'interview_label';
+
     protected static string|\UnitEnum|null $navigationGroup = 'Interview Management';
+
     protected static ?int $navigationSort = 3;
+
+   
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('evaluate interviews')
+            || auth()->user()?->can('create interviews');
+    }
+
+    public static function canView($record): bool
+    {
+        return auth()->user()?->can('evaluate interviews')
+            || auth()->user()?->can('create interviews');
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can('create interviews');
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->user()?->can('create interviews')
+            || auth()->user()?->can('evaluate interviews');
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->user()?->hasRole('Admin');
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->hasRole('Admin');
+    }
+
 
     public static function form(Schema $schema): Schema
     {
@@ -45,16 +85,18 @@ class InterviewResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            \App\Filament\Resources\Interviews\RelationManagers\AnswersRelationManager::class,
         ];
     }
+
     public static function getEloquentQuery(): Builder
     {
-    return parent::getEloquentQuery()
-        ->withoutGlobalScopes([
-            SoftDeletingScope::class,
-        ]);
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
     }
+
     public static function getPages(): array
     {
         return [

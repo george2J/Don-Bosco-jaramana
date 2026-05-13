@@ -5,15 +5,6 @@ namespace App\Filament\Resources\CourseApplications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
-use App\Filament\Resources\CourseApplications\Pages\CreateCourseApplication;
-use App\Filament\Resources\CourseApplications\Pages\EditCourseApplication;
-use App\Filament\Resources\CourseApplications\Pages\ListCourseApplications;
-use App\Filament\Resources\CourseApplications\Pages\ViewCourseApplication;
-
-use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationForm;
-use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationInfolist;
-
-use App\Filament\Resources\CourseApplications\Tables\CourseApplicationsTable;
 use App\Models\CourseApplication;
 use BackedEnum;
 
@@ -21,6 +12,15 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+
+use App\Filament\Resources\CourseApplications\Pages\CreateCourseApplication;
+use App\Filament\Resources\CourseApplications\Pages\EditCourseApplication;
+use App\Filament\Resources\CourseApplications\Pages\ListCourseApplications;
+use App\Filament\Resources\CourseApplications\Pages\ViewCourseApplication;
+
+use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationForm;
+use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationInfolist;
+use App\Filament\Resources\CourseApplications\Tables\CourseApplicationsTable;
 
 class CourseApplicationResource extends Resource
 {
@@ -35,34 +35,40 @@ class CourseApplicationResource extends Resource
         'Course Management';
 
     protected static ?int $navigationSort = 2;
+
+    private static function user()
+    {
+        return auth()->user();
+    }
+
     public static function canViewAny(): bool
     {
-        return auth()->user()->can('view applications');
+        return self::user()?->can('view applications') ?? false;
     }
 
     public static function canView($record): bool
     {
-        return auth()->user()->can('view applications');
+        return self::user()?->can('view applications') ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()->can('change application status');
+        return false;
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()->can('change application status');
+        return self::user()?->can('change application status') ?? false;
     }
 
     public static function canDelete($record): bool
     {
-        return auth()->user()->hasRole('Admin');
+        return self::user()?->hasRole('Admin') ?? false;
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()->hasRole('Admin');
+        return self::user()?->hasRole('Admin') ?? false;
     }
 
     public static function form(Schema $schema): Schema
@@ -75,19 +81,16 @@ class CourseApplicationResource extends Resource
         return CourseApplicationInfolist::configure($schema);
     }
 
-
     public static function table(Table $table): Table
     {
         return CourseApplicationsTable::configure($table);
     }
 
-
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
@@ -96,16 +99,13 @@ class CourseApplicationResource extends Resource
             ]);
     }
 
-
     public static function getPages(): array
     {
         return [
-
             'index' => ListCourseApplications::route('/'),
             'create' => CreateCourseApplication::route('/create'),
             'view' => ViewCourseApplication::route('/{record}'),
             'edit' => EditCourseApplication::route('/{record}/edit'),
-
         ];
     }
 }

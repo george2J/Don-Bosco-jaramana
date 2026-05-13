@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('interview_questions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('course_id')
-            ->constrained()
+            ->constrained('courses')
             ->cascadeOnDelete();
             $table->text("question");
             $table->enum("type", [

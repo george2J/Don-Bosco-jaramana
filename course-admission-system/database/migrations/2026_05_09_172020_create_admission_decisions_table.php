@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('admission_decisions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('application_id')
+            ->unique()
             ->constrained('course_applications')
-            ->cascadeOnDelete();
+            ->cascadeOnDelete()
+            ->index();
             $table->enum("decision", [
                 "accepted",
                 "rejected",
