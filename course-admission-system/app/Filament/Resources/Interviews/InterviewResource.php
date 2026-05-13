@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Filament\Resources\Interviews;
-
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Interviews\Pages\CreateInterview;
 use App\Filament\Resources\Interviews\Pages\EditInterview;
 use App\Filament\Resources\Interviews\Pages\ListInterviews;
@@ -15,8 +16,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class InterviewResource extends Resource
 {
@@ -25,6 +24,8 @@ class InterviewResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'id';
+    protected static string|\UnitEnum|null $navigationGroup = 'Interview Management';
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {
@@ -47,7 +48,13 @@ class InterviewResource extends Resource
             //
         ];
     }
-
+    public static function getEloquentQuery(): Builder
+    {
+    return parent::getEloquentQuery()
+        ->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+    }
     public static function getPages(): array
     {
         return [
@@ -56,13 +63,5 @@ class InterviewResource extends Resource
             'view' => ViewInterview::route('/{record}'),
             'edit' => EditInterview::route('/{record}/edit'),
         ];
-    }
-
-    public static function getRecordRouteBindingEloquentQuery(): Builder
-    {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
     }
 }

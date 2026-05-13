@@ -23,7 +23,8 @@ class InterviewAnswerResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'answer';
-
+    protected static string|\UnitEnum|null $navigationGroup = 'Interview Management';
+    protected static ?int $navigationSort = 5;
     public static function form(Schema $schema): Schema
     {
         return InterviewAnswerForm::configure($schema);

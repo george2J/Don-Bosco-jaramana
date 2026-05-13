@@ -23,6 +23,9 @@ class InterviewQuestionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'question';
+    protected static string|\UnitEnum|null $navigationGroup = 'Interview Management';
+
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {
