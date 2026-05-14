@@ -48,10 +48,11 @@
         box-shadow: 0 40px 120px rgba(0,0,0,0.45);
     }
 
+    /* تم تعديل الـ padding لتصغير الارتفاع قليلاً */
     .input {
         width: 100%;
-        padding: 14px 16px;
-        border-radius: 14px;
+        padding: 10px 14px;
+        border-radius: 12px;
         background: rgba(255,255,255,0.04);
         border: 1px solid rgba(255,255,255,0.08);
         color: white;
@@ -120,7 +121,7 @@
     .label {
         font-size: 12px;
         color: rgba(255,255,255,0.6);
-        margin-bottom: 6px;
+        margin-bottom: 4px; /* تم تقليل المسافة أسفل الليبل */
         display: inline-block;
     }
 
@@ -133,127 +134,118 @@
     }
 </style>
     </head>
-    <body class="min-h-screen">
-        <div class="orb w-[420px] h-[420px] bg-[#3F68B2]/40 top-[-120px] left-[-100px]"></div>
-<div class="orb w-[380px] h-[380px] bg-[#D93B49]/30 bottom-[-120px] right-[-100px]"></div>
+    <body class="min-h-screen flex flex-col justify-center"> <div class="max-w-7xl mx-auto px-4 lg:px-10 py-6 lg:py-8 w-full">
 
-<div class="max-w-7xl mx-auto px-6 lg:px-12 py-14 lg:py-24">
+    <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 
-    <div class="grid lg:grid-cols-2 gap-20 items-center">
-
-        <div class="fade space-y-10">
-
-            <img src="{{ asset('images/logo.webp') }}" class="w-40 float drop-shadow-2xl">
-
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs">
+        <div class="fade space-y-4 lg:space-y-6">
+<img src="{{ asset('images/logo.webp') }}" class="w-32 lg:w-40 float drop-shadow-2xl mx-auto lg:mx-0">
+ <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs mx-auto lg:mx-0 flex w-fit">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 منصة تعليمية احترافية حديثة
             </div>
 
-            <h1 class="text-5xl lg:text-6xl font-extrabold leading-[1.1]">
+            <h1 class="text-2xl lg:text-4xl xl:text-5xl font-extrabold leading-[1.2] text-center lg:text-right">
                 ابدأ رحلتك<br>
                 نحو مستقبل أفضل
             </h1>
 
-            <p class="text-white/65 leading-8 max-w-xl text-lg">
+            <p class="text-white/65 leading-7 max-w-xl text-base lg:text-lg text-center lg:text-right">
                 انضم إلى تجربة تعليمية عملية متقدمة تساعدك على اكتساب مهارات حقيقية تؤهلك لسوق العمل العالمي.
             </p>
 
-            <div class="grid grid-cols-2 gap-5">
+            <div class="grid grid-cols-2 gap-4">
 
-                <div class="glass p-6 rounded-3xl card-hover">
+                <div class="glass p-4 lg:p-6 rounded-2xl lg:rounded-3xl card-hover">
                     <div class="flex items-start gap-3">
                         <i data-lucide="calendar" class="text-[#7aa2ff]"></i>
                         <div>
                             <p class="text-white/50 text-xs">تاريخ البداية</p>
-                            <p class="font-bold text-lg">{{ $course->start_date }}</p>
+                            <p class="font-bold text-base lg:text-lg">{{ $course->start_date }}</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="glass p-6 rounded-3xl card-hover">
+                <div class="glass p-4 lg:p-6 rounded-2xl lg:rounded-3xl card-hover">
                     <div class="flex items-start gap-3">
                         <i data-lucide="users" class="text-[#ff6b75]"></i>
                         <div>
                             <p class="text-white/50 text-xs">المقاعد</p>
-                            <p class="font-bold text-lg">{{ $course->capacity }}</p>
+                            <p class="font-bold text-base lg:text-lg">{{ $course->capacity }}</p>
                         </div>
                     </div>
                 </div>
 
             </div>
 
-            <div class="pt-6">
-                <lottie-player
-                    src="https://assets10.lottiefiles.com/packages/lf20_jcikwtux.json"
-                    background="transparent"
-                    speed="1"
-                    loop
-                    autoplay>
+            <div class="pt-2 hidden lg:block"> <lottie-player
+                 class="w-48 h-48 lg:w-56 lg:h-56 mx-auto"
+                src="https://assets10.lottiefiles.com/packages/lf20_jcikwtux.json"
+                background="transparent"
+                speed="1"
+                loop
+                autoplay>
                 </lottie-player>
             </div>
 
         </div>
 
-        <div class="glass rounded-[46px] p-8 lg:p-12 relative overflow-hidden fade">
+        <div class="glass rounded-[32px] lg:rounded-[40px] p-6 lg:p-8 relative overflow-hidden fade">
 
             <div class="absolute top-[-90px] right-[-90px] w-72 h-72 bg-[#3F68B2]/20 blur-3xl rounded-full"></div>
 
-            <div class="space-y-8 relative z-10">
-
-                <div>
-                    <h2 class="text-3xl font-extrabold">نموذج التسجيل</h2>
-                    <p class="text-white/60 mt-2">املأ البيانات بدقة للانضمام</p>
+            <div class="space-y-5 lg:space-y-6 relative z-10"> <div>
+                    <h2 class="text-xl lg:text-2xl font-extrabold">نموذج التسجيل</h2>
+                    <p class="text-white/60 mt-1 text-sm">املأ البيانات بدقة للانضمام</p>
                 </div>
 
                 @if(session('success'))
-                    <div class="glass p-5 rounded-3xl border border-green-400/20">
+                    <div class="glass p-4 rounded-2xl border border-green-400/20">
                         <div class="flex items-center gap-3">
                             <i data-lucide="check-circle" class="text-green-400"></i>
                             <div>
-                                <p class="font-bold">تم إرسال طلبك بنجاح</p>
-                                <p class="text-green-200 text-sm">سنقوم بالتواصل معك قريباً</p>
+                                <p class="font-bold text-sm">تم إرسال طلبك بنجاح</p>
+                                <p class="text-green-200 text-xs">سنقوم بالتواصل معك قريباً</p>
                             </div>
                         </div>
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('courses.apply.store', $course->slug) }}" class="space-y-6">
+                <form method="POST" action="{{ route('courses.apply.store', $course->slug) }}" class="space-y-3 lg:space-y-4">
                     @csrf
-
-                    <div>
+ <div>
                         <label class="label">الاسم الكامل</label>
-                        <input type="text" name="full_name" class="input" placeholder="أدخل اسمك الكامل">
+                        <input type="text" name="full_name" class="input" placeholder="أدخل اسمك الكامل" required>
                     </div>
-
-                    <div class="grid md:grid-cols-2 gap-4">
+ <div class="grid grid-cols-2 gap-3 lg:gap-4">
                         <div>
                             <label class="label">رقم الهاتف</label>
-                            <input type="text" name="phone" class="input" placeholder="09xxxxxxxx">
+                            <input type="text" name="phone" class="input" placeholder="09xxxxxxxx" required>
                         </div>
                         <div>
                             <label class="label">العمر</label>
-                            <input type="number" name="age" class="input" placeholder="العمر">
+                            <input type="number" name="age" class="input" placeholder="العمر" required>
                         </div>
                     </div>
 
                     <div>
                         <label class="label">البريد الإلكتروني</label>
-                        <input type="email" name="email" class="input" placeholder="example@email.com">
+                        <input type="email" name="email" class="input" placeholder="example@email.com" required>
                     </div>
 
                     <div>
                         <label class="label">المدينة</label>
-                        <input type="text" name="city" class="input" placeholder="المدينة">
+                        <input type="text" name="city" class="input" placeholder="المدينة" required>
                     </div>
 
                     <div>
                         <label class="label">سبب الانضمام</label>
-                        <textarea name="reason" rows="4" class="input resize-none" placeholder="لماذا تريد الانضمام؟"></textarea>
+                        <textarea name="reason" rows="2" class="input resize-none" placeholder="لماذا تريد الانضمام؟" required></textarea>
                     </div>
-                    <button type="submit" class="btn w-full py-4 rounded-2xl font-bold text-lg tracking-wide flex items-center justify-center gap-2 group">
+
+                    <button type="submit" class="btn w-full py-3 rounded-xl font-bold text-base lg:text-lg tracking-wide flex items-center justify-center gap-2 group mt-2">
                      إرسال الطلب الآن
-                    <i data-lucide="rocket" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    <i data-lucide="rocket" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 border-none"></i>
                     </button>
                 </form>
 

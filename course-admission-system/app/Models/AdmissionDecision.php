@@ -30,7 +30,7 @@ class AdmissionDecision extends Model
     {
         static::created(function ($decision) {
 
-            if ($decision->application) {
+            if ($decision->application && $decision->application->status !== $decision->decision) {
 
                 $decision->application->update([
                     'status' => $decision->decision,
