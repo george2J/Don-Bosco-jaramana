@@ -48,7 +48,6 @@
         box-shadow: 0 40px 120px rgba(0,0,0,0.45);
     }
 
-    /* تم تعديل الـ padding لتصغير الارتفاع قليلاً */
     .input {
         width: 100%;
         padding: 10px 14px;
@@ -121,7 +120,7 @@
     .label {
         font-size: 12px;
         color: rgba(255,255,255,0.6);
-        margin-bottom: 4px; /* تم تقليل المسافة أسفل الليبل */
+        margin-bottom: 4px;
         display: inline-block;
     }
 
