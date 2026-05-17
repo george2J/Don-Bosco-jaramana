@@ -53,7 +53,7 @@ class CourseApplicationResource extends Resource
 
     public static function canCreate(): bool
     {
-        return false;
+        return self::user()?->can('create applications') ?? false;
     }
 
     public static function canEdit($record): bool

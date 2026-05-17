@@ -3,11 +3,9 @@
 namespace App\Filament\Resources\CourseApplications\Schemas;
 
 use App\Enums\ApplicationStatus;
-
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
-
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -27,52 +25,41 @@ class CourseApplicationForm
                         ->preload()
                         ->required(),
 
-                    TextInput::make('full_name')
-                        ->required(),
-
-                    TextInput::make('phone')
-                        ->tel()
-                        ->required(),
-
-                    TextInput::make('age')
-                        ->numeric()
-                        ->minValue(1),
-
-                    TextInput::make('email')
-                        ->email(),
-
-                    TextInput::make('city')
-                        ->required(),
-
+                    TextInput::make('full_name')->required(),
+                    TextInput::make('phone')->tel()->required(),
+                    TextInput::make('age')->numeric()->minValue(1),
+                    TextInput::make('email')->email(),
+                    TextInput::make('city')->required(),
                     TextInput::make('education'),
-
                 ]),
 
             Section::make('Application Details')
                 ->schema([
 
                     Textarea::make('experience'),
-
-                    Textarea::make('reason')
-                        ->required(),
-
-                    Textarea::make('availability')
-                        ->rows(3),
-
+                    Textarea::make('reason')->required(),
+                    Textarea::make('availability')->rows(3),
                     Textarea::make('notes'),
 
                     Select::make('status')
                         ->options(
                             collect(ApplicationStatus::cases())
                                 ->mapWithKeys(fn ($status) => [
-                                    $status->value => str($status->value)
-                                        ->replace('_', ' ')
-                                        ->title(),
+                                    $status->value => str($status->value)->replace('_', ' ')->title(),
                                 ])
                         )
                         ->default(ApplicationStatus::NEW->value)
-                        ->required(),
+                        ->required()
 
+                        ->disabled(fn ($record) =>
+                            $record?->admissionDecision !== null
+                        )
+
+                        ->helperText(fn ($record) =>
+                            $record?->admissionDecision
+                                ? 'Status locked due to final admission decision.'
+                                : null
+                        ),
                 ]),
         ]);
     }

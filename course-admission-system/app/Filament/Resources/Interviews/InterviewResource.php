@@ -31,41 +31,49 @@ class InterviewResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-   
-
     public static function canViewAny(): bool
     {
-        return auth()->user()?->can('evaluate interviews')
-            || auth()->user()?->can('create interviews');
+        return auth()->user()?->hasAnyRole([
+            'Admin',
+            'Admission Officer',
+            'Interviewer',
+        ]) ?? false;
     }
 
     public static function canView($record): bool
     {
-        return auth()->user()?->can('evaluate interviews')
-            || auth()->user()?->can('create interviews');
+        $user = auth()->user();
+
+        return $user?->hasRole('Admin')
+            || $user?->hasRole('Admission Officer')
+            || $record->interviewer_id === $user?->id;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('create interviews');
+        return auth()->user()?->hasAnyRole([
+            'Admin',
+            'Admission Officer',
+        ]) ?? false;
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()?->can('create interviews')
-            || auth()->user()?->can('evaluate interviews');
+        $user = auth()->user();
+
+        return $user?->hasRole('Admin')
+            || $record->interviewer_id === $user?->id;
     }
 
     public static function canDelete($record): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->hasRole('Admin') ?? false;
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->hasRole('Admin') ?? false;
     }
-
 
     public static function form(Schema $schema): Schema
     {
@@ -92,6 +100,7 @@ class InterviewResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with(['application', 'interviewer', 'answers.question'])
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);

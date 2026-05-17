@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use App\Models\ActivityLog;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,6 +32,36 @@ class CourseApplication extends Model
         'status' => ApplicationStatus::class,
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function ($application) {
+
+            if (! $application->isDirty('status')) {
+                return;
+            }
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'status_changed',
+                'target_type' => 'CourseApplication',
+                'target_id' => $application->id,
+
+                'old_values' => [
+                    'status' => $application->getOriginal('status')?->value,
+                ],
+
+                'new_values' => [
+                    'status' => $application->status?->value,
+                ],
+
+                'description' =>
+                    ($application->getOriginal('status')?->value ?? 'null')
+                    . ' → '
+                    . ($application->status?->value ?? 'null'),
+            ]);
+        });
+    }
+
     public function course()
     {
         return $this->belongsTo(Course::class);
@@ -45,6 +77,9 @@ class CourseApplication extends Model
         return $this->hasOne(AdmissionDecision::class, 'application_id');
     }
 
+    /**
+     * AVAILABLE STATUS TRANSITIONS
+     */
     public function allowedTransitions(): array
     {
         return match ($this->status) {
@@ -89,24 +124,24 @@ class CourseApplication extends Model
         };
     }
 
+    /**
+     * CHECK IF STATUS CHANGE IS ALLOWED
+     */
     public function canTransitionTo(ApplicationStatus $status): bool
     {
         return in_array($status, $this->allowedTransitions(), true);
     }
 
+    /**
+     * FINAL STATE CHECK (for UI locking)
+     */
     public function isFinalState(): bool
     {
-        return in_array($this->status, [
-            ApplicationStatus::ACCEPTED,
-            ApplicationStatus::REJECTED,
-            ApplicationStatus::CANCELLED,
-        ], true);
-    }
-
-    public function getStatusLabelAttribute(): string
-    {
-        return str($this->status->value)
-            ->replace('_', ' ')
-            ->title();
+        return $this->admissionDecision !== null
+            && in_array($this->status, [
+                ApplicationStatus::ACCEPTED,
+                ApplicationStatus::REJECTED,
+                ApplicationStatus::CANCELLED,
+            ], true);
     }
 }

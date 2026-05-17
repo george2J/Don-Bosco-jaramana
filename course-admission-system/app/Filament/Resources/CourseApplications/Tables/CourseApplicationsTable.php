@@ -3,26 +3,16 @@
 namespace App\Filament\Resources\CourseApplications\Tables;
 
 use App\Enums\ApplicationStatus;
-
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 
 use Filament\Forms\Components\Select;
-
 use Filament\Notifications\Notification;
 
 use Filament\Tables\Columns\TextColumn;
-
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TrashedFilter;
-
 use Filament\Tables\Table;
 
 class CourseApplicationsTable
@@ -33,123 +23,81 @@ class CourseApplicationsTable
 
             ->columns([
 
-                TextColumn::make('course.name')
-                    ->label('Course')
-                    ->searchable()
-                    ->sortable(),
-
                 TextColumn::make('full_name')
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('phone')
-                    ->searchable(),
-
-                TextColumn::make('age')
+                TextColumn::make('course.name')
+                    ->label('Course')
                     ->sortable(),
-
-                TextColumn::make('email')
-                    ->label('Email Address')
-                    ->searchable(),
-
-                TextColumn::make('city')
-                    ->searchable(),
-
-                TextColumn::make('education')
-                    ->toggleable(),
 
                 TextColumn::make('status')
                     ->badge()
-
-                    ->formatStateUsing(fn ($state) =>
-                        str($state->value ?? $state)
-                            ->replace('_', ' ')
-                            ->title()
-                    )
-
-                    ->color(fn ($state): string => match ($state->value ?? $state) {
-
-                        'new' => 'gray',
-                        'under_review' => 'warning',
-                        'eligible_for_interview' => 'info',
-                        'contacted' => 'primary',
-                        'interview_scheduled' => 'warning',
-                        'interview_completed' => 'success',
-                        'accepted' => 'success',
-                        'rejected' => 'danger',
-                        'waiting_list' => 'gray',
-                        'cancelled' => 'danger',
-
-                        default => 'gray',
-                    }),
+                    ->formatStateUsing(
+                        fn ($state) =>
+                            str($state->value)->replace('_', ' ')->title()
+                    ),
 
                 TextColumn::make('created_at')
                     ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-
+                    ->sortable(),
             ])
 
             ->filters([
 
                 SelectFilter::make('status')
-                    ->options([
-                        'new' => 'New',
-                        'under_review' => 'Under Review',
-                        'eligible_for_interview' => 'Eligible For Interview',
-                        'contacted' => 'Contacted',
-                        'interview_scheduled' => 'Interview Scheduled',
-                        'interview_completed' => 'Interview Completed',
-                        'accepted' => 'Accepted',
-                        'rejected' => 'Rejected',
-                        'waiting_list' => 'Waiting List',
-                        'cancelled' => 'Cancelled',
-                    ]),
+                    ->options(
+                        collect(ApplicationStatus::cases())
+                            ->mapWithKeys(fn ($status) => [
+                                $status->value =>
+                                    str($status->value)->replace('_', ' ')->title(),
+                            ])
+                    ),
 
-                TrashedFilter::make(),
-
+                SelectFilter::make('course_id')
+                    ->relationship('course', 'name'),
             ])
 
             ->recordActions([
 
-                Action::make('changeStatus')
+                \Filament\Actions\Action::make('change_status')
                     ->label('Change Status')
-                    ->icon('heroicon-m-arrow-path')
-                    ->color('primary')
+                    ->icon('heroicon-o-arrows-right-left')
+
+                    // يمنع التعديل إذا في قرار نهائي
+                    ->visible(fn ($record) => ! $record->admissionDecision)
 
                     ->form([
 
                         Select::make('status')
-                            ->label('New Status')
-                            ->options(function ($record) {
-                                return collect($record->allowedTransitions())
+                            ->options(fn ($record) =>
+                                collect($record->allowedTransitions())
                                     ->mapWithKeys(fn ($status) => [
-                                        $status->value => str($status->value)
-                                            ->replace('_', ' ')
-                                            ->title(),
-                                    ]);
-
-                            })
+                                        $status->value =>
+                                            str($status->value)->replace('_', ' ')->title(),
+                                    ])
+                            )
                             ->required(),
-
                     ])
 
                     ->action(function ($record, array $data) {
 
+                        // حماية إضافية
+                        if ($record->admissionDecision) {
+                            Notification::make()
+                                ->title('Application is locked by final decision')
+                                ->danger()
+                                ->send();
+                            return;
+                        }
+
                         $newStatus = ApplicationStatus::from($data['status']);
 
                         if (! $record->canTransitionTo($newStatus)) {
-
                             Notification::make()
                                 ->title('Invalid Status Transition')
                                 ->danger()
                                 ->send();
-
                             return;
                         }
 
@@ -166,22 +114,12 @@ class CourseApplicationsTable
                 ViewAction::make(),
 
                 EditAction::make()
-                    ->visible(fn ($record) => ! $record->isFinalState()),
-
-                RestoreAction::make(),
-
-                ForceDeleteAction::make(),
-
+                    ->visible(fn ($record) => ! $record->admissionDecision),
             ])
 
             ->toolbarActions([
-
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                BulkActionGroup::make([DeleteBulkAction::make(),
                 ]),
-
             ]);
     }
 }

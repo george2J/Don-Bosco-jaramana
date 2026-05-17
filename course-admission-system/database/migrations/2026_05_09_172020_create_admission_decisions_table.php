@@ -13,20 +13,24 @@ return new class extends Migration
     {
         Schema::create('admission_decisions', function (Blueprint $table) {
             $table->id();
+
             $table->foreignId('application_id')
-            ->unique()
-            ->constrained('course_applications')
-            ->cascadeOnDelete()
-            ->index();
-            $table->enum("decision", [
-                "accepted",
-                "rejected",
-                "waiting_list",
-                "follow_up"
-            ])->default("waiting_list");
-            $table->text("reason")->nullable();
-            $table->text("notes")->nullable();
-            $table->timestamp("decided_at")->nullable();
+                ->unique()
+                ->constrained('course_applications')
+                ->cascadeOnDelete();
+
+            $table->enum('decision', [
+                'accepted',
+                'rejected',
+                'waiting_list',
+                'follow_up',
+            ])->default('waiting_list');
+
+            $table->text('reason')->nullable();
+            $table->text('notes')->nullable();
+
+            $table->timestamp('decided_at')->nullable();
+
             $table->softDeletes();
             $table->timestamps();
         });

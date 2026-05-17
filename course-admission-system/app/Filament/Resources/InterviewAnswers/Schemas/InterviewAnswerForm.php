@@ -1,6 +1,10 @@
 <?php
 
 namespace App\Filament\Resources\InterviewAnswers\Schemas;
+
+use App\Models\Interview;
+use App\Models\InterviewQuestion;
+
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -14,28 +18,69 @@ class InterviewAnswerForm
     {
         return $schema
             ->components([
+
                 Section::make('Answer Information')
                     ->columns(2)
                     ->schema([
-                Select::make('interview_id')
-                 ->options(
-                    \App\Models\Interview::all()->pluck('interview_label', 'id')
-                 )
-                 ->required()
-                 ->preload()
-                 ->searchable(),
-                Select::make('question_id')
-                    ->relationship('question', 'question')
-                    ->searchable()
-                    ->required()
-                    ->preload(),
-                Textarea::make('answer')
-                    ->rows(4)
-                    ->columnSpanFull(),
-                TextInput::make('score')
-                    ->numeric()
-                    ->maxValue(100)
-                    ->minValue(0),
+
+                        /**
+                         * INTERVIEW
+                         */
+                        Select::make('interview_id')
+                            ->label('Interview')
+
+                            ->options(
+                                Interview::query()
+                                    ->with([
+                                        'application.course',
+                                    ])
+                                    ->get()
+                                    ->mapWithKeys(fn ($interview) => [
+                                        $interview->id =>
+                                            $interview->interview_label,
+                                    ])
+                            )
+
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        /**
+                         * QUESTION
+                         */
+                        Select::make('question_id')
+                            ->label('Question')
+
+                            ->options(
+                                InterviewQuestion::query()
+                                    ->whereNotNull('question')
+                                    ->where('question', '!=', '')
+                                    ->get()
+                                    ->mapWithKeys(fn ($question) => [
+                                        $question->id =>
+                                            $question->question,
+                                    ])
+                            )
+
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        /**
+                         * ANSWER
+                         */
+                        Textarea::make('answer')
+                            ->rows(4)
+                            ->columnSpanFull(),
+
+                        /**
+                         * SCORE
+                         */
+                        TextInput::make('score')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100),
+
                     ]),
             ]);
     }

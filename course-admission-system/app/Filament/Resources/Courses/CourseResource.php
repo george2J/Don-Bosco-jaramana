@@ -4,21 +4,17 @@ namespace App\Filament\Resources\Courses;
 
 use App\Models\Course;
 use BackedEnum;
-
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-
-use App\Filament\Resources\Courses\Pages\CreateCourse;
-use App\Filament\Resources\Courses\Pages\EditCourse;
-use App\Filament\Resources\Courses\Pages\ListCourses;
-use App\Filament\Resources\Courses\Pages\ViewCourse;
-
 use App\Filament\Resources\Courses\Schemas\CourseForm;
 use App\Filament\Resources\Courses\Schemas\CourseInfolist;
 use App\Filament\Resources\Courses\Tables\CoursesTable;
-
+use App\Filament\Resources\Courses\Pages\ListCourses;
+use App\Filament\Resources\Courses\Pages\CreateCourse;
+use App\Filament\Resources\Courses\Pages\EditCourse;
+use App\Filament\Resources\Courses\Pages\ViewCourse;
 class CourseResource extends Resource
 {
     protected static ?string $model = Course::class;
@@ -33,27 +29,26 @@ class CourseResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-
     /* ---------------- Permissions ---------------- */
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->can('manage courses');
+        return auth()->user()?->hasAnyRole(['Admin', 'Admission Officer']);
     }
 
     public static function canView($record): bool
     {
-        return auth()->user()?->can('manage courses');
+        return auth()->user()?->hasAnyRole(['Admin', 'Admission Officer']);
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('manage courses');
+        return auth()->user()?->hasRole('Admin');
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()?->can('manage courses');
+        return auth()->user()?->hasRole('Admin');
     }
 
     public static function canDelete($record): bool
@@ -65,7 +60,6 @@ class CourseResource extends Resource
     {
         return auth()->user()?->hasRole('Admin');
     }
-
 
     /* ---------------- Core ---------------- */
 

@@ -177,7 +177,7 @@
 
             </div>
 
-            <div class="pt-2 hidden lg:block"> <lottie-player
+            <div class="pt-2"> <lottie-player
                  class="w-48 h-48 lg:w-56 lg:h-56 mx-auto"
                 src="https://assets10.lottiefiles.com/packages/lf20_jcikwtux.json"
                 background="transparent"
