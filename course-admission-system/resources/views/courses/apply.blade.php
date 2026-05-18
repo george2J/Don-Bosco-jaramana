@@ -241,7 +241,64 @@
                         <label class="label">سبب الانضمام</label>
                         <textarea name="reason" rows="2" class="input resize-none" placeholder="لماذا تريد الانضمام؟" required></textarea>
                     </div>
+    @if(isset($fields) && $fields->count())
+    <hr class="my-6 opacity-30">
 
+    <h3 class="text-lg font-bold mb-3">حقول إضافية</h3>
+
+    @foreach($fields as $field)
+    @php
+        $type = $field->field_type->value;
+    @endphp
+        <div class="mb-4">
+            <label class="label">
+                {{ $field->label }}
+                @if($field->is_required)
+                    <span class="text-red-400">*</span>
+                @endif
+            </label>
+            @if($type === 'text')
+                <input type="text"
+                    name="dynamic[{{ $field->id }}]"
+                    class="input"
+                    placeholder="{{ $field->placeholder }}"
+                    @if($field->is_required) required @endif>
+
+            @elseif($type === 'textarea')
+                <textarea
+                    name="dynamic[{{ $field->id }}]"
+                    class="input"
+                    placeholder="{{ $field->placeholder }}"
+                @if($field->is_required) required @endif></textarea>
+
+            @elseif($type === 'number')
+                <input type="number"
+                    name="dynamic[{{ $field->id }}]"
+                    class="input"
+                    placeholder="{{ $field->placeholder }}"
+                    @if($field->is_required) required @endif>
+
+            @elseif($type === 'email')
+                <input type="email"
+                    name="dynamic[{{ $field->id }}]"
+                    class="input"
+                    placeholder="{{ $field->placeholder }}"
+                    @if($field->is_required) required @endif>
+
+            @elseif($type === 'select')
+           @php
+             $options = json_decode($field->options ?? '[]', true);
+           @endphp
+           <select name="dynamic[{{ $field->id }}]" class="input"
+              @if($field->is_required) required @endif>
+             @foreach ($options as $option)
+                  <option value="{{ $option }}">{{ $option }}</option>
+             @endforeach
+           </select>
+            @endif
+        </div>
+    @endforeach
+@endif
                     <button type="submit" class="btn w-full py-3 rounded-xl font-bold text-base lg:text-lg tracking-wide flex items-center justify-center gap-2 group mt-2">
                      إرسال الطلب الآن
                     <i data-lucide="rocket" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 border-none"></i>

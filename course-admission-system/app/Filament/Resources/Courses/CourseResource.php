@@ -80,7 +80,9 @@ class CourseResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            \App\Filament\Resources\Courses\RelationManagers\RegistrationFieldsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

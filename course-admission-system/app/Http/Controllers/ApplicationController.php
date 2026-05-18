@@ -12,7 +12,12 @@ class ApplicationController extends Controller
     {
         abort_if($course->status !== 'open', 404);
 
-        return view('courses.apply', compact('course'));
+        $fields = $course->registrationFields()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('courses.apply', compact('course', 'fields'));
     }
 
     public function store(Request $request, Course $course)
@@ -21,8 +26,8 @@ class ApplicationController extends Controller
 
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
-            'age' => ['nullable', 'numeric'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9\s\-]+$/','starts_with:09'],
+            'age' => ['nullable', 'numeric','min:0','max:60'],
             'email' => ['nullable', 'email'],
             'city' => ['required', 'string', 'max:255'],
             'education' => ['nullable', 'string', 'max:255'],
@@ -32,11 +37,20 @@ class ApplicationController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        CourseApplication::create([
+        $application = CourseApplication::create([
             ...$validated,
             'course_id' => $course->id,
             'status' => 'new',
         ]);
+
+        if ($request->has('dynamic')) {
+            foreach ($request->input('dynamic') as $fieldId => $value) {
+                $application->fieldAnswers()->create([
+                    'registration_field_id' => $fieldId,
+                    'answer' => $value,
+                ]);
+            }
+        }
 
         return back()->with('success', true);
     }

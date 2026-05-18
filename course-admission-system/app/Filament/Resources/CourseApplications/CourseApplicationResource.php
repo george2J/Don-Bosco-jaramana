@@ -88,7 +88,9 @@ class CourseApplicationResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            \App\Filament\Resources\CourseApplications\RelationManagers\FieldAnswersRelationManager::class,
+        ];
     }
 
     public static function getEloquentQuery(): Builder

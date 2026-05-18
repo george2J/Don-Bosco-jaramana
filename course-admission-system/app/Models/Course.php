@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use App\Models\CourseRegistrationField;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 class Course extends Model
@@ -32,5 +32,10 @@ class Course extends Model
            $course->slug = Str::slug($course->name);
          }
       });
+    }
+
+    public function registrationFields()
+    {
+        return $this->hasMany(CourseRegistrationField::class);
     }
 }

@@ -144,4 +144,10 @@ class CourseApplication extends Model
                 ApplicationStatus::CANCELLED,
             ], true);
     }
+
+    public function fieldAnswers()
+    {
+    return $this->hasMany(ApplicationFieldAnswer::class, 'application_id');
+    }
 }
+
