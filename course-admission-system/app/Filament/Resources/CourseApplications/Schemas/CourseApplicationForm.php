@@ -59,6 +59,13 @@ class CourseApplicationForm
                             $record?->admissionDecision
                                 ? 'Status locked due to final admission decision.'
                                 : null
+                        )
+
+                        ->disableOptionWhen(fn ($value) =>
+                            in_array($value, [
+                                ApplicationStatus::INTERVIEW_SCHEDULED->value,
+                                ApplicationStatus::INTERVIEW_COMPLETED->value,
+                            ])
                         ),
                 ]),
         ]);

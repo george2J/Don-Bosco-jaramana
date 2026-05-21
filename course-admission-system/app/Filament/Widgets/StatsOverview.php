@@ -46,6 +46,12 @@ class StatsOverview extends StatsOverviewWidget
                 ->description('Available courses')
                 ->descriptionIcon('heroicon-m-academic-cap')
                 ->color('info'),
+            Stat::make('New Applications',
+           CourseApplication::where('status', 'new')->count()
+           )
+              ->description('Newly submitted applications')
+              ->descriptionIcon('heroicon-m-sparkles')
+              ->color('secondary'),
         ];
     }
 }

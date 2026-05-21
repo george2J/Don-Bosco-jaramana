@@ -10,7 +10,7 @@ use Filament\Actions\ViewAction;
 
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
-
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -36,7 +36,19 @@ class CourseApplicationsTable
                     ->formatStateUsing(
                         fn ($state) =>
                             str($state->value)->replace('_', ' ')->title()
-                    ),
+                    )
+                    ->color(fn ($state) => match ($state) {
+                        ApplicationStatus::NEW => 'gray',
+                        ApplicationStatus::UNDER_REVIEW => 'warning',
+                        ApplicationStatus::ELIGIBLE_FOR_INTERVIEW => 'info',
+                        ApplicationStatus::CONTACTED => 'primary',
+                        ApplicationStatus::INTERVIEW_SCHEDULED => 'info',
+                        ApplicationStatus::INTERVIEW_COMPLETED => 'success',
+                        ApplicationStatus::ACCEPTED => 'success',
+                        ApplicationStatus::REJECTED => 'danger',
+                        ApplicationStatus::WAITING_LIST => 'warning',
+                        ApplicationStatus::CANCELLED => 'gray',
+                    }),
 
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -54,8 +66,9 @@ class CourseApplicationsTable
                             ])
                     ),
 
-                SelectFilter::make('course_id')
+                SelectFilter::make('course')
                     ->relationship('course', 'name'),
+                    TrashedFilter::make(),
             ])
 
             ->recordActions([
@@ -64,8 +77,8 @@ class CourseApplicationsTable
                     ->label('Change Status')
                     ->icon('heroicon-o-arrows-right-left')
 
-                    // يمنع التعديل إذا في قرار نهائي
-                    ->visible(fn ($record) => ! $record->admissionDecision)
+                    ->visible(fn ($record) => ! $record->admissionDecision
+                    && $record->status !== ApplicationStatus::CONTACTED)
 
                     ->form([
 
@@ -82,7 +95,6 @@ class CourseApplicationsTable
 
                     ->action(function ($record, array $data) {
 
-                        // حماية إضافية
                         if ($record->admissionDecision) {
                             Notification::make()
                                 ->title('Application is locked by final decision')
@@ -98,7 +110,7 @@ class CourseApplicationsTable
                                 ->title('Invalid Status Transition')
                                 ->danger()
                                 ->send();
-                            return;
+                                return;
                         }
 
                         $record->update([
@@ -114,11 +126,13 @@ class CourseApplicationsTable
                 ViewAction::make(),
 
                 EditAction::make()
-                    ->visible(fn ($record) => ! $record->admissionDecision),
+                    ->visible(fn ($record) => ! $record->admissionDecision
+                    && $record->status !== ApplicationStatus::CONTACTED),
             ])
 
             ->toolbarActions([
-                BulkActionGroup::make([DeleteBulkAction::make(),
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

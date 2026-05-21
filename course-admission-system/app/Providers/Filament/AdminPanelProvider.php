@@ -39,9 +39,10 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 \App\Filament\Widgets\StatsOverview::class,
+                \App\Filament\Widgets\InterviewsCalendar::class,
                 AccountWidget::class,
                 FilamentInfoWidget::class,
-                
+
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -56,6 +57,16 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
-    }
+            ])
+         ->assets([
+            \Filament\Support\Assets\Css::make(
+                'fullcalendar-css',
+                'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css'
+            ),
+            \Filament\Support\Assets\Js::make(
+                'fullcalendar-js',
+                'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'
+            ),
+        ]);
+   }
 }
