@@ -22,4 +22,10 @@ class EditInterview extends EditRecord
             RestoreAction::make(),
         ];
     }
+
+    protected function afterSave(): void
+    {
+        app(\App\Services\InterviewResultService::class)
+            ->finalize($this->record);
+    }
 }

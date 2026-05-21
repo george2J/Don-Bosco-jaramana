@@ -43,7 +43,7 @@ class CourseApplication extends Model
             ActivityLog::create([
                 'user_id' => Auth::id(),
                 'action' => 'status_changed',
-                'target_type' => 'CourseApplication',
+                'target_type' => self::class,
                 'target_id' => $application->id,
 
                 'old_values' => [
@@ -77,9 +77,7 @@ class CourseApplication extends Model
         return $this->hasOne(AdmissionDecision::class, 'application_id');
     }
 
-    /**
-     * AVAILABLE STATUS TRANSITIONS
-     */
+
     public function allowedTransitions(): array
     {
         return match ($this->status) {
@@ -100,12 +98,10 @@ class CourseApplication extends Model
             ],
 
             ApplicationStatus::CONTACTED => [
-                ApplicationStatus::INTERVIEW_SCHEDULED,
                 ApplicationStatus::CANCELLED,
             ],
 
             ApplicationStatus::INTERVIEW_SCHEDULED => [
-                ApplicationStatus::INTERVIEW_COMPLETED,
                 ApplicationStatus::CANCELLED,
             ],
 
@@ -114,27 +110,17 @@ class CourseApplication extends Model
                 ApplicationStatus::REJECTED,
                 ApplicationStatus::WAITING_LIST,
             ],
-
-            ApplicationStatus::WAITING_LIST => [
-                ApplicationStatus::ACCEPTED,
-                ApplicationStatus::REJECTED,
-            ],
-
             default => [],
         };
     }
 
-    /**
-     * CHECK IF STATUS CHANGE IS ALLOWED
-     */
+
     public function canTransitionTo(ApplicationStatus $status): bool
     {
         return in_array($status, $this->allowedTransitions(), true);
     }
 
-    /**
-     * FINAL STATE CHECK (for UI locking)
-     */
+
     public function isFinalState(): bool
     {
         return $this->admissionDecision !== null
@@ -147,7 +133,6 @@ class CourseApplication extends Model
 
     public function fieldAnswers()
     {
-    return $this->hasMany(ApplicationFieldAnswer::class, 'application_id');
+        return $this->hasMany(ApplicationFieldAnswer::class, 'application_id');
     }
 }
-

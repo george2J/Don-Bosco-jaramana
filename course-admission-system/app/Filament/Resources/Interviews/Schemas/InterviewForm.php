@@ -18,7 +18,13 @@ class InterviewForm
                 ->schema([
 
                     Select::make('application_id')
-                        ->relationship('application', 'full_name')
+                       ->label("Applicant")
+                        ->relationship(
+                            name:'application',
+                            titleAttribute:'full_name')
+                        ->getOptionLabelFromRecordUsing(fn($record)=>
+                        $record->full_name . '-' . $record->course?->name
+                          )
                         ->searchable()
                         ->preload()
                         ->required(),

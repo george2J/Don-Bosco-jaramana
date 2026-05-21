@@ -25,5 +25,9 @@ class ActivityLog extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public function application()
+    {
+        return $this->belongsTo(CourseApplication::class,'target_id');
+    }
 }
 

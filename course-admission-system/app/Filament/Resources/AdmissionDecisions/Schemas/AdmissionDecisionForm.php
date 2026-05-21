@@ -19,12 +19,18 @@ class AdmissionDecisionForm
                     ->schema([
 
                         Select::make('application_id')
-                            ->relationship('application', 'full_name')
+                        ->label('Application')
+                            ->relationship(
+                                name:'application',
+                                titleAttribute: 'full_name',
+                                modifyQueryUsing: fn ($query)=>
+                                $query->whereDoesntHave('admissionDecision'))
+                            ->getOptionLabelFromRecordUsing(fn ($record)=>
+                            $record->full_name . '-'.$record->course?->name)
                             ->searchable()
                             ->preload()
                             ->required()
-                            ->disabled(fn ($record) => $record !== null)
-                            ->dehydrated(),
+                            ->disabled(fn ($operation) => $operation === 'edit'),
 
                         Select::make('decision')
                             ->options([
