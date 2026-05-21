@@ -35,13 +35,6 @@ class StatsOverview extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-x-circle')
                 ->color('danger'),
 
-            Stat::make('Today Interviews',
-                Interview::whereDate('scheduled_at', today())->count()
-            )
-                ->description('Scheduled today')
-                ->descriptionIcon('heroicon-m-calendar')
-                ->color('warning'),
-
             Stat::make('Active Courses', Course::count())
                 ->description('Available courses')
                 ->descriptionIcon('heroicon-m-academic-cap')
@@ -52,6 +45,10 @@ class StatsOverview extends StatsOverviewWidget
               ->description('Newly submitted applications')
               ->descriptionIcon('heroicon-m-sparkles')
               ->color('secondary'),
+            Stat::make("Waiting List", CourseApplication::where('status', 'waiting_list')->count())
+                ->description('Students on waiting list')
+                ->descriptionIcon('heroicon-m-clock')
+                ->color('warning'),
         ];
     }
 }
