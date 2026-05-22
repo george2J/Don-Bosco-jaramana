@@ -9,11 +9,11 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Eloquent\Model;
 
 use App\Filament\Resources\Interviews\Pages\CreateInterview;
 use App\Filament\Resources\Interviews\Pages\EditInterview;
 use App\Filament\Resources\Interviews\Pages\ListInterviews;
-use App\Filament\Resources\Interviews\Pages\ViewInterview;
 
 use App\Filament\Resources\Interviews\Schemas\InterviewForm;
 use App\Filament\Resources\Interviews\Schemas\InterviewInfolist;
@@ -33,14 +33,10 @@ class InterviewResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole([
-            'Admin',
-            'Admission Officer',
-            'Interviewer',
-        ]) ?? false;
+        return auth()->user()?->can('view interviews') ?? false;
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
         $user = auth()->user();
 
@@ -51,21 +47,19 @@ class InterviewResource extends Resource
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole([
-            'Admin',
-            'Admission Officer',
-        ]) ?? false;
+        return auth()->user()?->can('create interviews') ?? false;
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
         $user = auth()->user();
 
         return $user?->hasRole('Admin')
+            || $user?->hasRole('Admission Officer')
             || $record->interviewer_id === $user?->id;
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
         return auth()->user()?->hasRole('Admin') ?? false;
     }
@@ -104,6 +98,11 @@ class InterviewResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+            $user = auth()->user();
+            if ($user?->hasRole('interviewer')){
+                $query->where('interviewer_id', $user->id);
+            }
+            return $query;
     }
 
     public static function getPages(): array
@@ -111,8 +110,7 @@ class InterviewResource extends Resource
         return [
             'index' => ListInterviews::route('/'),
             'create' => CreateInterview::route('/create'),
-            'view' => ViewInterview::route('/{record}'),
-            'edit' => EditInterview::route('/{record}/edit'),
+            'edit' => EditInterview::route('/{record}'),
         ];
     }
 }

@@ -4,7 +4,7 @@ namespace App\Filament\Resources\CourseApplications;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-
+use Illuminate\Database\Eloquent\Model;
 use App\Models\CourseApplication;
 use BackedEnum;
 
@@ -16,7 +16,6 @@ use Filament\Tables\Table;
 use App\Filament\Resources\CourseApplications\Pages\CreateCourseApplication;
 use App\Filament\Resources\CourseApplications\Pages\EditCourseApplication;
 use App\Filament\Resources\CourseApplications\Pages\ListCourseApplications;
-use App\Filament\Resources\CourseApplications\Pages\ViewCourseApplication;
 
 use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationForm;
 use App\Filament\Resources\CourseApplications\Schemas\CourseApplicationInfolist;
@@ -46,22 +45,22 @@ class CourseApplicationResource extends Resource
         return self::user()?->can('view applications') ?? false;
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
         return self::user()?->can('view applications') ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return self::user()?->can('create applications') ?? false;
+        return self::user()?->can('view applications') ?? false;
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
         return self::user()?->can('change application status') ?? false;
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
         return self::user()?->hasRole('Admin') ?? false;
     }
@@ -98,6 +97,10 @@ class CourseApplicationResource extends Resource
         return parent::getEloquentQuery()
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
+            ])
+            ->with([
+                'course',
+                'interviews' => fn ($query) => $query->withTrashed(),
             ]);
     }
 
@@ -106,8 +109,7 @@ class CourseApplicationResource extends Resource
         return [
             'index' => ListCourseApplications::route('/'),
             'create' => CreateCourseApplication::route('/create'),
-            'view' => ViewCourseApplication::route('/{record}'),
-            'edit' => EditCourseApplication::route('/{record}/edit'),
+            'edit' => EditCourseApplication::route('/{record}'),
         ];
     }
 }

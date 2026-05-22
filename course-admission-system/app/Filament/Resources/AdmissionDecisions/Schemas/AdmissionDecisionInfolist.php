@@ -12,16 +12,16 @@ class AdmissionDecisionInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('application_id')
-                    ->numeric(),
+                TextEntry::make('application.full_name')
+                    ->label('Aplicant'),
                 TextEntry::make('decision')
                     ->badge(),
                 TextEntry::make('reason')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('notes')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('decided_at')
                     ->dateTime()
                     ->placeholder('-'),

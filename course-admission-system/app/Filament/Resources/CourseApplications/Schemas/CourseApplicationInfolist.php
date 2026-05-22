@@ -12,31 +12,32 @@ class CourseApplicationInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('course_id')
-                    ->numeric(),
                 TextEntry::make('full_name'),
                 TextEntry::make('phone'),
                 TextEntry::make('age')
-                    ->placeholder('-'),
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('email')
                     ->label('Email address')
-                    ->placeholder('-'),
+                   ->visible(fn ($state) => filled($state)),
                 TextEntry::make('city'),
                 TextEntry::make('education')
-                    ->placeholder('-'),
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('experience')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('reason')
                     ->columnSpanFull(),
                 TextEntry::make('availability')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
+                    ->visible(fn ($state) => filled($state))
+                    ->columnSpanFull()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('notes')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
+                    ->visible(fn ($state) => filled($state))
+                    ->columnSpanFull()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->visible(fn ($state) => filled($state)),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),

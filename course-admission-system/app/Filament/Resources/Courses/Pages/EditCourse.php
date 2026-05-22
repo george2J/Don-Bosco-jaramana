@@ -18,4 +18,12 @@ class EditCourse extends EditRecord
             DeleteAction::make(),
         ];
     }
+    public function getSubheading(): ?string
+    {
+        return 'you can add custom registration fields after creating the course ';
+    }
+    protected function getRedirectUrl(): string
+    {
+    return static::getResource()::getUrl('index');
+    }
 }

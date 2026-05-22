@@ -22,7 +22,7 @@ class Course extends Model
 
     public function interviewQuestions()
     {
-        return $this->hasMany(InterviewQuestion::class);
+        return $this->hasMany(InterviewQuestion::class, 'course_id');
     }
     protected static function boot()
     {
