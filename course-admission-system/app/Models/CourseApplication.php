@@ -32,18 +32,29 @@ class CourseApplication extends Model
         'status' => ApplicationStatus::class,
     ];
 
+    /*
+     * APPENDS
+     */
+    protected $appends = [
+        'whatsapp_number',
+        'interview_message',
+    ];
+
     protected static function booted(): void
     {
         static::updated(function ($application) {
 
-            if (! $application->isDirty('status')) {
+            if (! $application->wasChanged('status')) {
                 return;
             }
 
             ActivityLog::create([
                 'user_id' => Auth::id(),
+
                 'action' => 'status_changed',
+
                 'target_type' => self::class,
+
                 'target_id' => $application->id,
 
                 'old_values' => [
@@ -62,6 +73,10 @@ class CourseApplication extends Model
         });
     }
 
+    /*
+     * RELATIONS
+     */
+
     public function course()
     {
         return $this->belongsTo(Course::class);
@@ -69,14 +84,88 @@ class CourseApplication extends Model
 
     public function interviews()
     {
-        return $this->hasMany(Interview::class, 'application_id');
+        return $this->hasMany(
+            Interview::class,
+            'application_id'
+        );
     }
 
     public function admissionDecision()
     {
-        return $this->hasOne(AdmissionDecision::class, 'application_id');
+        return $this->hasOne(
+            AdmissionDecision::class,
+            'application_id'
+        );
     }
 
+    public function fieldAnswers()
+    {
+        return $this->hasMany(
+            ApplicationFieldAnswer::class,
+            'application_id'
+        );
+    }
+
+    /*
+     * WHATSAPP NUMBER
+     */
+
+    public function getWhatsappNumberAttribute(): ?string
+    {
+        $phone = preg_replace(
+            '/\D+/',
+            '',
+            (string) $this->phone
+        );
+
+        if (str_starts_with($phone, '00')) {
+            $phone = substr($phone, 2);
+        }
+
+        if (str_starts_with($phone, '09')) {
+
+            $phone = '963' . substr($phone, 1);
+
+        } elseif (
+            str_starts_with($phone, '9')
+            && strlen($phone) === 9
+        ) {
+
+            $phone = '963' . $phone;
+        }
+
+        $phone = preg_replace('/\D+/', '', $phone);
+
+        return empty($phone)
+            ? null
+            : $phone;
+    }
+
+    /*
+     * INTERVIEW MESSAGE
+     */
+
+    public function getInterviewMessageAttribute(): string
+    {
+        $interview = $this->interviews
+            ->whereNotNull('scheduled_at')
+            ->sortBy('scheduled_at')
+            ->first();
+
+        $interviewDate = $interview?->scheduled_at
+            ? $interview->scheduled_at->format('Y-m-d H:i')
+            : 'سيتم تحديد الموعد قريباً';
+
+        $courseName = $this->course?->name ?? '';
+
+        return
+            "مرحباً {$this->full_name}، لقد تم اختيارك لاجراء المقابلة في كورس {$courseName}\n"
+            . "موعد المقابلة: {$interviewDate}";
+    }
+
+    /*
+     * STATUS TRANSITIONS
+     */
 
     public function allowedTransitions(): array
     {
@@ -89,12 +178,11 @@ class CourseApplication extends Model
 
             ApplicationStatus::UNDER_REVIEW => [
                 ApplicationStatus::ELIGIBLE_FOR_INTERVIEW,
-                ApplicationStatus::REJECTED,
+                ApplicationStatus::CANCELLED,
             ],
-
             ApplicationStatus::ELIGIBLE_FOR_INTERVIEW => [
                 ApplicationStatus::CONTACTED,
-                ApplicationStatus::REJECTED,
+                ApplicationStatus::CANCELLED,
             ],
 
             ApplicationStatus::CONTACTED => [
@@ -110,16 +198,21 @@ class CourseApplication extends Model
                 ApplicationStatus::REJECTED,
                 ApplicationStatus::WAITING_LIST,
             ],
+
             default => [],
         };
     }
 
+    public function canTransitionTo(
+        ApplicationStatus $status
+    ): bool {
 
-    public function canTransitionTo(ApplicationStatus $status): bool
-    {
-        return in_array($status, $this->allowedTransitions(), true);
+        return in_array(
+            $status,
+            $this->allowedTransitions(),
+            true
+        );
     }
-
 
     public function isFinalState(): bool
     {
@@ -129,10 +222,5 @@ class CourseApplication extends Model
                 ApplicationStatus::REJECTED,
                 ApplicationStatus::CANCELLED,
             ], true);
-    }
-
-    public function fieldAnswers()
-    {
-        return $this->hasMany(ApplicationFieldAnswer::class, 'application_id');
     }
 }

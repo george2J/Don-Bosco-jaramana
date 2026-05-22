@@ -12,28 +12,21 @@ class InterviewInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('application_id')
-                    ->numeric(),
-                TextEntry::make('interviewer_id')
-                    ->numeric(),
-                TextEntry::make('date')
-                    ->date(),
-                TextEntry::make('time')
-                    ->time(),
+                TextEntry::make('scheduled_at')
+                 ->label('Date & Time')
+                 ->dateTime(),
                 TextEntry::make('status')
                     ->badge(),
                 TextEntry::make('notes')
-                    ->placeholder('-')
+                    ->placeholder('No notes')
                     ->columnSpanFull(),
                 TextEntry::make('deleted_at')
                     ->dateTime()
                     ->visible(fn (Interview $record): bool => $record->trashed()),
                 TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                    ->dateTime(),
                 TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                    ->dateTime(),
             ]);
     }
 }

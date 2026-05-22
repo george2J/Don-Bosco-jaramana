@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AdmissionDecisions;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 use App\Models\AdmissionDecision;
@@ -15,7 +16,6 @@ use Filament\Tables\Table;
 use App\Filament\Resources\AdmissionDecisions\Pages\CreateAdmissionDecision;
 use App\Filament\Resources\AdmissionDecisions\Pages\EditAdmissionDecision;
 use App\Filament\Resources\AdmissionDecisions\Pages\ListAdmissionDecisions;
-use App\Filament\Resources\AdmissionDecisions\Pages\ViewAdmissionDecision;
 
 use App\Filament\Resources\AdmissionDecisions\Schemas\AdmissionDecisionForm;
 use App\Filament\Resources\AdmissionDecisions\Schemas\AdmissionDecisionInfolist;
@@ -42,27 +42,25 @@ class AdmissionDecisionResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return self::user()?->can('make final decision')
-            || self::user()?->hasRole('Admin')
-            || false;
+        return self::user()?->can('view admission decisions') ?? false;
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
-        return self::canViewAny();
+        return self::user()?->can('view admission decisions') ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return self::canViewAny();
+        return self::user()?->can('create admission decisions') ?? false;
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
-        return self::canViewAny();
+        return self::user()?->can('update admission decisions') ?? false;
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
         return self::user()?->hasRole('Admin') ?? false;
     }
@@ -105,8 +103,7 @@ class AdmissionDecisionResource extends Resource
         return [
             'index' => ListAdmissionDecisions::route('/'),
             'create' => CreateAdmissionDecision::route('/create'),
-            'view' => ViewAdmissionDecision::route('/{record}'),
-            'edit' => EditAdmissionDecision::route('/{record}/edit'),
+            'edit' => EditAdmissionDecision::route('/{record}'),
         ];
     }
 }

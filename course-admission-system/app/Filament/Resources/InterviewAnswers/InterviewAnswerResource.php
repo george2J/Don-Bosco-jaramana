@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Filament\Resources\InterviewAnswers;
-
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\InterviewAnswer;
 use BackedEnum;
 
@@ -37,32 +38,32 @@ class InterviewAnswerResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->can('evaluate interviews');
+        return auth()->user()?->can('view interview answers')?? false;
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
-        return auth()->user()?->can('evaluate interviews');
+        return auth()->user()?->can('view interview answers')?? false;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('evaluate interviews');
+        return auth()->user()?->can('create interview answers')?? false;
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->can('evaluate interviews');
+        return auth()->user()?->can('update interview answers')?? false;
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->can('delete interview answers')?? false;
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->can('delete interview answers')?? false;
     }
 
 
@@ -97,4 +98,38 @@ class InterviewAnswerResource extends Resource
             'edit' => EditInterviewAnswer::route('/{record}/edit'),
         ];
     }
+    public static function getEloquentQuery(): Builder
+    {
+      $query = parent::getEloquentQuery()
+
+        ->selectRaw('
+            MIN(id) as id,
+            interview_id,
+            COUNT(*) as answers_count
+        ')
+
+        ->groupBy('interview_id')
+
+        ->with([
+            'interview.application.course',
+            'interview.application',
+            'interview.interviewer',
+        ]);
+
+     $user = auth()->user();
+
+     if ($user?->hasRole('Interviewer')) {
+
+        $query->whereHas(
+            'interview',
+            fn ($q) =>
+                $q->where(
+                    'interviewer_id',
+                    $user->id
+                )
+        );
+    }
+
+    return $query;
+ }
 }

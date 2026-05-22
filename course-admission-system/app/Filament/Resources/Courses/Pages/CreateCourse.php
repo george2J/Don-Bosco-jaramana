@@ -8,4 +8,17 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateCourse extends CreateRecord
 {
     protected static string $resource = CourseResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl(
+            'edit',
+            ['record' => $this->record]
+        );
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Course created successfully. You can now add registration questions.';
+    }
 }

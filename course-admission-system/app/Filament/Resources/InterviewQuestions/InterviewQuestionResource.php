@@ -3,6 +3,9 @@
 namespace App\Filament\Resources\InterviewQuestions;
 
 use App\Models\InterviewQuestion;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use BackedEnum;
 
 use Filament\Resources\Resource;
@@ -37,32 +40,32 @@ class InterviewQuestionResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->can('create interviews');
+        return auth()->user()?->can('view interview questions');
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
-        return auth()->user()?->can('create interviews');
+        return auth()->user()?->can('view interview questions');
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('create interviews');
+        return auth()->user()?->can('create interview questions');
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->can('create interviews');
+        return auth()->user()?->can('update interview questions');
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->can('delete interview questions');
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->can('delete interview questions');
     }
 
 
@@ -97,4 +100,15 @@ class InterviewQuestionResource extends Resource
             'edit' => EditInterviewQuestion::route('/{record}/edit'),
         ];
     }
+    public static function getEloquentQuery(): Builder
+    {
+      return parent::getEloquentQuery()
+        ->select([
+            'course_id',
+            DB::raw('MIN(id) as id'),
+            DB::raw('COUNT(*) as questions_count'),
+        ])
+        ->groupBy('course_id')
+        ->with('course');
+     }
 }

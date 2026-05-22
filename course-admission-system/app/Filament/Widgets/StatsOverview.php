@@ -35,10 +35,13 @@ class StatsOverview extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-x-circle')
                 ->color('danger'),
 
-            Stat::make('Active Courses', Course::count())
-                ->description('Available courses')
-                ->descriptionIcon('heroicon-m-academic-cap')
-                ->color('info'),
+               Stat::make('Active Courses',
+              Course::where('status', 'open')->count()
+             )
+             ->description('Active Courses')
+             ->descriptionIcon('heroicon-m-academic-cap')
+             ->color('info'),
+
             Stat::make('New Applications',
            CourseApplication::where('status', 'new')->count()
            )

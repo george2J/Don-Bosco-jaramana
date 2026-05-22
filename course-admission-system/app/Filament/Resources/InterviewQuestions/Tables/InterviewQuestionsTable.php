@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -18,33 +19,35 @@ class InterviewQuestionsTable
                 TextColumn::make('course.name')
                     ->label('Course')
                     ->searchable()
-                    ->sortable(),
-                TextColumn::make('question')
-                    ->label('Question')
-                    ->limit(50)
-                    ->searchable(),
-                TextColumn::make('type')
+                    ->badge(),
+
+                TextColumn::make('questions_count')
+                    ->label('Questions Count')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'text' => 'info',
-                        'number' => 'warning',
-                        'select' => 'success',
-                        default => 'gray',
-                    }),
+                    ->color('success'),
+
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(
+                        isToggledHiddenByDefault: true
+                    ),
             ])
+
             ->filters([
                 //
             ])
+
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                ->label('view Questions'),
             ])
+
             ->toolbarActions([
+
                 BulkActionGroup::make([
+
                     DeleteBulkAction::make(),
                 ]),
             ]);

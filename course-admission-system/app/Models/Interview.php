@@ -86,7 +86,7 @@ class Interview extends Model
              */
             if (
                 ! $interview->wasChanged('status') ||
-                $interview->status !== 'completed'
+                $interview->status != 'completed'
             ) {
                 return;
             }

@@ -27,6 +27,10 @@ class InterviewsCalendar extends Widget
                         . ($interview->application?->course?->name ?? ''),
 
                     'start' => $interview->scheduled_at,
+                    'url' => route(
+                    'filament.admin.resources.interviews.edit',
+                     $interview
+                   ),
 
                     // 👇 نخلي اللون من الـ JS (أفضل)
                     'extendedProps' => [

@@ -131,6 +131,10 @@
     .card-hover:hover {
         transform: translateY(-5px);
     }
+    select option {
+    background-color: #1C2D5A ;
+    color: white;
+}
 </style>
     </head>
     <body class="min-h-screen flex flex-col justify-center"> <div class="max-w-7xl mx-auto px-4 lg:px-10 py-6 lg:py-8 w-full">
@@ -141,16 +145,15 @@
 <img src="{{ asset('images/logo.webp') }}" class="w-32 lg:w-40 float drop-shadow-2xl mx-auto lg:mx-0">
  <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs mx-auto lg:mx-0 flex w-fit">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
-                منصة تعليمية احترافية حديثة
+              مركز تعليمي احترافي حديث
             </div>
 
             <h1 class="text-2xl lg:text-4xl xl:text-5xl font-extrabold leading-[1.2] text-center lg:text-right">
-                ابدأ رحلتك<br>
-                نحو مستقبل أفضل
+              {{ $course->name }}
             </h1>
 
             <p class="text-white/65 leading-7 max-w-xl text-base lg:text-lg text-center lg:text-right">
-                انضم إلى تجربة تعليمية عملية متقدمة تساعدك على اكتساب مهارات حقيقية تؤهلك لسوق العمل العالمي.
+              {!! nl2br(e($course->description)) !!}
             </p>
 
             <div class="grid grid-cols-2 gap-4">
@@ -210,48 +213,74 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('courses.apply.store', $course->slug) }}" class="space-y-3 lg:space-y-4">
+                <form method="POST" action="{{ route('courses.apply.store', $course->slug) }}" enctype="multipart/form-data" class="space-y-3 lg:space-y-4">
                     @csrf
  <div>
-                        <label class="label">الاسم الكامل</label>
-                        <input type="text" name="full_name" class="input" placeholder="أدخل اسمك الكامل" required>
+                        <label class="label @error('full_name') text-red-300 @enderror">الاسم الكامل</label>
+                        <input type="text" name="full_name" class="input @error('full_name') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="أدخل اسمك الكامل" value="{{ old('full_name') }}" required>
+                        @error('full_name')
+                            <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                        @enderror
                     </div>
  <div class="grid grid-cols-2 gap-3 lg:gap-4">
                         <div>
-                            <label class="label">رقم الهاتف</label>
-                            <input type="text" name="phone" class="input" placeholder="09xxxxxxxx" required>
+                            <label class="label @error('phone') text-red-300 @enderror">رقم الهاتف</label>
+                            <input type="text" name="phone" class="input @error('phone') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="09xxxxxxxx" value="{{ old('phone') }}" required>
+                            @error('phone')
+                                <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="label">العمر</label>
-                            <input type="number" name="age" class="input" placeholder="العمر" required>
+                            <label class="label @error('age') text-red-300 @enderror">العمر</label>
+                            <input type="number" name="age" class="input @error('age') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="العمر" value="{{ old('age') }}" required>
+                            @error('age')
+                                <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="label">البريد الإلكتروني</label>
-                        <input type="email" name="email" class="input" placeholder="example@email.com" required>
+                        <label class="label @error('email') text-red-300 @enderror">البريد الإلكتروني</label>
+                        <input type="email" name="email" class="input @error('email') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="example@email.com" value="{{ old('email') }}" required>
+                        @error('email')
+                            <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
-                        <label class="label">المدينة</label>
-                        <input type="text" name="city" class="input" placeholder="المدينة" required>
+                        <label class="label @error('city') text-red-300 @enderror">المدينة</label>
+                        <input type="text" name="city" class="input @error('city') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="المدينة" value="{{ old('city') }}" required>
+                        @error('city')
+                            <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
-                        <label class="label">سبب الانضمام</label>
-                        <textarea name="reason" rows="2" class="input resize-none" placeholder="لماذا تريد الانضمام؟" required></textarea>
+                        <label class="label @error('reason') text-red-300 @enderror">سبب الانضمام</label>
+                        <textarea name="reason" rows="2" class="input resize-none @error('reason') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="لماذا تريد الانضمام؟" required>{{ old('reason') }}</textarea>
+                        @error('reason')
+                            <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                        @enderror
                     </div>
     @if(isset($fields) && $fields->count())
-    <hr class="my-6 opacity-30">
-
-    <h3 class="text-lg font-bold mb-3">حقول إضافية</h3>
-
     @foreach($fields as $field)
     @php
         $type = $field->field_type->value;
+        $fieldErrorKey = 'dynamic.' . $field->id;
+        $allowedFileTypes = is_array($field->allowed_file_types) && count($field->allowed_file_types)
+            ? $field->allowed_file_types
+            : ['pdf', 'docx'];
+        $fileAccept = collect($allowedFileTypes)
+            ->flatMap(fn ($type) => match ($type) {
+                'image' => ['image/*'],
+                'pdf' => ['.pdf', 'application/pdf'],
+                'docx' => ['.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+                default => [".$type"],
+            })
+            ->implode(',');
     @endphp
         <div class="mb-4">
-            <label class="label">
+            <label class="label @error($fieldErrorKey) text-red-300 @enderror">
                 {{ $field->label }}
                 @if($field->is_required)
                     <span class="text-red-400">*</span>
@@ -260,42 +289,101 @@
             @if($type === 'text')
                 <input type="text"
                     name="dynamic[{{ $field->id }}]"
-                    class="input"
+                    class="input @error($fieldErrorKey) border-red-400/80 ring-2 ring-red-400/20 @enderror"
+                    value="{{ old('dynamic.' . $field->id) }}"
                     placeholder="{{ $field->placeholder }}"
                     @if($field->is_required) required @endif>
 
             @elseif($type === 'textarea')
                 <textarea
                     name="dynamic[{{ $field->id }}]"
-                    class="input"
+                    class="input @error($fieldErrorKey) border-red-400/80 ring-2 ring-red-400/20 @enderror"
                     placeholder="{{ $field->placeholder }}"
-                @if($field->is_required) required @endif></textarea>
+                    @if($field->is_required) required @endif>{{ old('dynamic.' . $field->id) }}</textarea>
 
             @elseif($type === 'number')
                 <input type="number"
                     name="dynamic[{{ $field->id }}]"
-                    class="input"
+                    class="input @error($fieldErrorKey) border-red-400/80 ring-2 ring-red-400/20 @enderror"
+                    value="{{ old('dynamic.' . $field->id) }}"
                     placeholder="{{ $field->placeholder }}"
                     @if($field->is_required) required @endif>
 
             @elseif($type === 'email')
                 <input type="email"
                     name="dynamic[{{ $field->id }}]"
-                    class="input"
+                    class="input @error($fieldErrorKey) border-red-400/80 ring-2 ring-red-400/20 @enderror"
+                    value="{{ old('dynamic.' . $field->id) }}"
                     placeholder="{{ $field->placeholder }}"
                     @if($field->is_required) required @endif>
+@elseif($type === 'select')
 
-            @elseif($type === 'select')
-           @php
-             $options = json_decode($field->options ?? '[]', true);
-           @endphp
-           <select name="dynamic[{{ $field->id }}]" class="input"
-              @if($field->is_required) required @endif>
-             @foreach ($options as $option)
-                  <option value="{{ $option }}">{{ $option }}</option>
-             @endforeach
-           </select>
+@php
+
+    $options = $field->options;
+
+    if (is_string($options)) {
+        $options = json_decode($options, true);
+    }
+
+    $options = is_array($options)
+        ? $options
+        : [];
+
+    $selectedValue = old('dynamic.' . $field->id);
+
+@endphp
+<select
+    name="dynamic[{{ $field->id }}]"
+    class="input bg-[#1C2D5A] text-white
+    @error($fieldErrorKey)
+        border-red-400/80 ring-2 ring-red-400/20
+    @enderror"
+    style="color:white;"
+    @if($field->is_required) required @endif>
+    <option
+        value=""
+        disabled
+        hidden
+        {{ empty($selectedValue) ? 'selected' : '' }}
+        style="background:rgba(63,104,178,0.95);color:white;"
+    >
+        {{ $field->placeholder ?? 'اختر خيار' }}
+    </option>
+
+    @foreach($options as $option)
+
+        <option
+            value="{{ $option }}"
+            {{ (string)$selectedValue === (string)$option ? 'selected' : '' }}
+            style="background:rgba(63,104,178,0.95);color:white;"
+        >
+            {{ $option }}
+        </option>
+
+    @endforeach
+
+</select>
+
+@error($fieldErrorKey)
+    <p class="mt-1 text-xs text-red-300">
+        {{ $message }}
+    </p>
+@enderror
+                        @elseif($type === 'file')
+                       <p class="text-xs text-white/50 mb-2">
+                         {{ $field->placeholder }}
+                    </p>
+                  <input
+                       type="file"
+                       name="dynamic[{{ $field->id }}]"
+                       class="input @error($fieldErrorKey) border-red-400/80 ring-2 ring-red-400/20 @enderror"
+                       accept="{{ $fileAccept }}"
+                     @if($field->is_required) required @endif>
             @endif
+            @error($fieldErrorKey)
+                <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+            @enderror
         </div>
     @endforeach
 @endif

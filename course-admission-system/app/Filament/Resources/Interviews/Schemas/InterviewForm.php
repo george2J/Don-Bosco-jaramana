@@ -7,7 +7,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-
+use Filament\Forms\Components\Hidden;
 class InterviewForm
 {
     public static function configure(Schema $schema): Schema
@@ -29,25 +29,12 @@ class InterviewForm
                         ->preload()
                         ->required(),
 
-                    Select::make('interviewer_id')
-                        ->relationship('interviewer', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    Hidden::make('interviewer_id')
+                        ->default(auth()->id()),
 
                     DateTimePicker::make('scheduled_at')
                         ->seconds(false)
                         ->required(),
-
-                    Select::make('status')
-                        ->options([
-                            'scheduled' => 'Scheduled',
-                            'completed' => 'Completed',
-                            'cancelled' => 'Cancelled',
-                        ])
-                        ->default('scheduled')
-                        ->required(),
-
                     Textarea::make('notes')
                         ->columnSpanFull(),
                 ]),

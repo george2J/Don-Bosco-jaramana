@@ -24,49 +24,51 @@ class InterviewResultService
     }
 
     /**
-     * عند إنهاء مقابلة
+     * عند إنهاء المقابلة
      */
     public function finalize(Interview $interview): void
     {
-        // ❗ فقط إذا المقابلة مكتملة
-        if ($interview->status !== 'completed') {
-            return;
-        }
+        // 🔄 تحديث البيانات من DB
+        $interview->refresh();
 
         $application = $interview->application;
 
+        // ❌ إذا لا يوجد application أو يوجد قرار نهائي
         if (! $application || $application->admissionDecision) {
             return;
         }
 
-        // 🔍 هل في مقابلات لسا ما خلصت؟
+        $application->refresh();
+
+        // 🔍 هل يوجد مقابلات غير مكتملة؟
         $hasPending = $application->interviews()
             ->where('status', '!=', 'completed')
             ->exists();
 
+        // ⏳ يوجد مقابلات لم تنتهِ بعد
         if ($hasPending) {
+
             $application->update([
                 'status' => ApplicationStatus::INTERVIEW_SCHEDULED,
             ]);
+
             return;
         }
 
-        // ✅ كل المقابلات خلصت
+        // ✅ كل المقابلات اكتملت
         $application->update([
             'status' => ApplicationStatus::INTERVIEW_COMPLETED,
         ]);
 
-        // 🎯 نحسب السكور (اختياري - للتوصية فقط)
+        // 🎯 حساب متوسط السكور
         $score = $this->calculateScore($application);
 
+        // 📌 توصية مستقبلية
         $recommendedStatus = $this->decideStatus($score);
-
-        // ❗ حاليا ما منطبق القرار (بس جاهز للمستقبل)
-        // ممكن تخزنه لاحقاً أو تستخدمه بالـ AdmissionDecision
     }
 
     /**
-     * حساب متوسط السكور لكل المقابلات
+     * حساب متوسط السكور
      */
     private function calculateScore($application): float
     {
@@ -81,14 +83,20 @@ class InterviewResultService
     }
 
     /**
-     * تحديد التوصية بناء على السكور
+     * اقتراح القرار النهائي
      */
     private function decideStatus(float $score): ApplicationStatus
     {
         return match (true) {
-            $score >= 80 => ApplicationStatus::ACCEPTED,
-            $score >= 50 => ApplicationStatus::WAITING_LIST,
-            default => ApplicationStatus::REJECTED,
+
+            $score >= 80 =>
+                ApplicationStatus::ACCEPTED,
+
+            $score >= 50 =>
+                ApplicationStatus::WAITING_LIST,
+
+            default =>
+                ApplicationStatus::REJECTED,
         };
     }
 }

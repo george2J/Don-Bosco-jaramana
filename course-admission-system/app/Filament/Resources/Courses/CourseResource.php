@@ -8,13 +8,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use App\Filament\Resources\Courses\Schemas\CourseForm;
 use App\Filament\Resources\Courses\Schemas\CourseInfolist;
 use App\Filament\Resources\Courses\Tables\CoursesTable;
 use App\Filament\Resources\Courses\Pages\ListCourses;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
-use App\Filament\Resources\Courses\Pages\ViewCourse;
 class CourseResource extends Resource
 {
     protected static ?string $model = Course::class;
@@ -36,7 +36,7 @@ class CourseResource extends Resource
         return auth()->user()?->hasAnyRole(['Admin', 'Admission Officer']);
     }
 
-    public static function canView($record): bool
+    public static function canView(Model $record): bool
     {
         return auth()->user()?->hasAnyRole(['Admin', 'Admission Officer']);
     }
@@ -46,12 +46,12 @@ class CourseResource extends Resource
         return auth()->user()?->hasRole('Admin');
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->hasRole('Admin');
+        return auth()->user()?->hasAnyRole(['Admin', 'Admission Officer']);
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
         return auth()->user()?->hasRole('Admin');
     }
@@ -90,8 +90,7 @@ class CourseResource extends Resource
         return [
             'index' => ListCourses::route('/'),
             'create' => CreateCourse::route('/create'),
-            'view' => ViewCourse::route('/{record}'),
-            'edit' => EditCourse::route('/{record}/edit'),
+            'edit' => EditCourse::route('/{record}'),
         ];
     }
 }
