@@ -59,8 +59,7 @@ class ApplicationController extends Controller
             'phone' => [
                 'required',
                 'string',
-                'max:20',
-                'regex:/^\+?[0-9\s\-]+$/',
+                'digits:10',
                 'starts_with:09'
             ],
 
@@ -188,6 +187,8 @@ class ApplicationController extends Controller
 
             'status' => 'new',
         ]);
+        app(\App\Services\InterviewResultService::class)
+             ->calculateInitialScore($application);
 
         /*
          * SAVE DYNAMIC ANSWERS
@@ -227,6 +228,9 @@ class ApplicationController extends Controller
 
                     'answer' => $value,
                 ]);
+            }
+            if (! $course->is_registration_open) {
+             abort(403, 'Registration is closed.');
             }
         }
 

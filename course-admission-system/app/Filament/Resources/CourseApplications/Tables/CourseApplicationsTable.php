@@ -14,10 +14,11 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 
 use Filament\Notifications\Notification;
-
+use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 
 class CourseApplicationsTable
@@ -25,7 +26,7 @@ class CourseApplicationsTable
     public static function configure(Table $table): Table
     {
         return $table
-
+            ->defaultSort('score', 'desc')
             ->columns([
 
                 TextColumn::make('full_name')
@@ -64,12 +65,23 @@ class CourseApplicationsTable
 
                         ApplicationStatus::CANCELLED => 'gray',
                     }),
-
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable(),
-            ])
-
+                    TextColumn::make('score')
+                     ->label('Score')
+                      ->sortable()
+                      ->badge()
+                      ->toggleable(isToggledHiddenByDefault: true)
+                      ->color(fn ($state): string => match (true) {
+                        $state >= 30 => 'success',
+                        $state >= 15 => 'warning',
+                        default => 'danger',
+                }),
+                    TextColumn::make('latestInterview.scheduled_at')
+                     ->label('Interview Time')
+                      ->dateTime('Y-m-d H:i')
+                     ->sortable()
+                    ->placeholder('Not Scheduled')
+                    ->badge()
+              ])
             ->filters([
 
                 SelectFilter::make('status')
@@ -87,6 +99,24 @@ class CourseApplicationsTable
                 SelectFilter::make('course')
                     ->relationship('course', 'name'),
 
+                Filter::make('created_at')
+                  ->form([
+                   DatePicker::make('from'),
+                   DatePicker::make('until'),
+                   ])
+                  ->query(function ($query, array $data) {
+                    return $query
+               ->when(
+                    $data['from'],
+                     fn ($query, $date) =>
+                    $query->whereDate('created_at', '>=', $date)
+            )
+               ->when(
+                   $data['until'],
+                   fn ($query, $date) =>
+                    $query->whereDate('created_at', '<=', $date)
+            );
+    }),
                 TrashedFilter::make(),
             ])
 
@@ -190,13 +220,15 @@ class CourseApplicationsTable
 
                     ->color('success')
 
-                    ->visible(fn ($record) =>
+                    ->visible(function ($record) {
+                        $statusValue = $record->status->value ?? $record->status;
 
-                        ($record->status->value ?? $record->status)
-                            === 'eligible_for_interview'
-
-                        && ! empty($record->whatsapp_number)
-                    )
+                        return in_array($statusValue, [
+                            ApplicationStatus::ELIGIBLE_FOR_INTERVIEW->value,
+                            ApplicationStatus::INTERVIEW_SCHEDULED->value,
+                        ], true)
+                            && ! empty($record->whatsapp_number);
+                    })
 
                     ->form(fn ($record) => [
 
@@ -221,18 +253,29 @@ class CourseApplicationsTable
                         'heroicon-o-paper-airplane'
                     )
 
-                    ->action(function ($record, array $data) {
+                   ->action(function ($record, array $data, Action $action) {
+        $encodedMessage = rawurlencode($data['custom_message']);
 
-                        $encodedMessage = rawurlencode(
-                            $data['custom_message']
-                        );
+        $url = "https://wa.me/{$record->whatsapp_number}?text={$encodedMessage}";
 
-                        $url =
-                            "https://wa.me/{$record->whatsapp_number}?text={$encodedMessage}";
-
-                        return redirect()->away($url);
+        // استخدم واجهة الـ Action لبناء استجابة تفتح الرابط في تاب جديد
+        $action->url($url)->openUrlInNewTab();
                     }),
-
+        Action::make('scheduleInterview')
+                    ->label('Schedule Interview')
+                   ->icon('heroicon-o-calendar-days')
+                   ->color('info')
+                 ->visible(fn ($record) =>
+                $record->status === ApplicationStatus::CONTACTED
+                 )
+                ->url(fn ($record) =>
+               route(
+                    'filament.admin.resources.interviews.create',
+                [
+                'application_id' => $record->id,
+               ]
+             )
+          ),
                 /*
                  * VIEW
                  */

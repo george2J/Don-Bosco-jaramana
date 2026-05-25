@@ -17,8 +17,25 @@ class CreateInterview extends CreateRecord
             ->onInterviewCreated($this->record);
     }
 
-    protected function getRedirectUrl(): string
+     protected function getRedirectUrl(): string
     {
-        return static::getResource()::getUrl('index');
+    if (request()->has('application_id')) {
+
+        return route(
+            'filament.admin.resources.course-applications.index'
+        );
     }
+
+    return static::getResource()::getUrl('index');
+    }
+    protected function mutateFormDataBeforeCreate(array $data): array
+   {
+    if (request()->has('application_id')) {
+
+        $data['application_id'] =
+            request('application_id');
+    }
+
+    return $data;
+   }
 }

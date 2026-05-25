@@ -6,6 +6,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class CourseForm
@@ -29,6 +30,9 @@ class CourseForm
                     ->options(['draft' => 'Draft', 'open' => 'Open', 'closed' => 'Closed', 'archived' => 'Archived'])
                     ->default('draft')
                     ->required(),
+                Toggle::make('is_registration_open')
+                    ->label('Registration Open')
+                    ->default(true),
             ]);
     }
 }

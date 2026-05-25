@@ -31,13 +31,13 @@ class CourseApplicationForm
                     TextInput::make('email')->email(),
                     TextInput::make('city')->required(),
                     TextInput::make('education'),
+                     Textarea::make('reason')->required(),
                 ]),
 
             Section::make('Application Details')
                 ->schema([
 
                     Textarea::make('experience'),
-                    Textarea::make('reason')->required(),
                     Textarea::make('availability')->rows(3),
                     Textarea::make('notes'),
 

@@ -163,23 +163,40 @@
                         <i data-lucide="calendar" class="text-[#7aa2ff]"></i>
                         <div>
                             <p class="text-white/50 text-xs">تاريخ البداية</p>
-                            <p class="font-bold text-base lg:text-lg">{{ $course->start_date }}</p>
+                            <p class="font-bold text-base lg:text-lg">
+                                {{ \Carbon\Carbon::parse($course->start_date)->translatedFormat('Y M d') }}
+                            </p>
                         </div>
                     </div>
                 </div>
-
                 <div class="glass p-4 lg:p-6 rounded-2xl lg:rounded-3xl card-hover">
                     <div class="flex items-start gap-3">
                         <i data-lucide="users" class="text-[#ff6b75]"></i>
                         <div>
                             <p class="text-white/50 text-xs">المقاعد</p>
-                            <p class="font-bold text-base lg:text-lg">{{ $course->capacity }}</p>
+                            @php
+                                  $acceptedCount = $course->applications()
+                               ->where(
+                                 'status',
+                               \App\Enums\ApplicationStatus::ACCEPTED
+                             )
+                               ->count();
+                             $remainingSeats =
+                              $course->capacity - $acceptedCount;
+
+                            @endphp
+                         <p class="font-bold text-base lg:text-lg">
+                           {{ $remainingSeats }}
+                              /
+                           {{ $course->capacity }}
+                        </p>
+                        <p class="text-xs text-white/50 mt-1">
+                       المقاعد المتبقية
+                       </p>
                         </div>
                     </div>
                 </div>
-
             </div>
-
             <div class="pt-2"> <lottie-player
                  class="w-48 h-48 lg:w-56 lg:h-56 mx-auto"
                 src="https://assets10.lottiefiles.com/packages/lf20_jcikwtux.json"
@@ -212,17 +229,17 @@
                         </div>
                     </div>
                 @endif
-
+               @if ($course->is_registration_open)
                 <form method="POST" action="{{ route('courses.apply.store', $course->slug) }}" enctype="multipart/form-data" class="space-y-3 lg:space-y-4">
                     @csrf
- <div>
+               <div>
                         <label class="label @error('full_name') text-red-300 @enderror">الاسم الكامل</label>
                         <input type="text" name="full_name" class="input @error('full_name') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="أدخل اسمك الكامل" value="{{ old('full_name') }}" required>
                         @error('full_name')
                             <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
                         @enderror
                     </div>
- <div class="grid grid-cols-2 gap-3 lg:gap-4">
+                <div class="grid grid-cols-2 gap-3 lg:gap-4">
                         <div>
                             <label class="label @error('phone') text-red-300 @enderror">رقم الهاتف</label>
                             <input type="text" name="phone" class="input @error('phone') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="09xxxxxxxx" value="{{ old('phone') }}" required>
@@ -232,16 +249,15 @@
                         </div>
                         <div>
                             <label class="label @error('age') text-red-300 @enderror">العمر</label>
-                            <input type="number" name="age" class="input @error('age') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="العمر" value="{{ old('age') }}" required>
+                            <input type="number" name="age" class="input @error('age') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="العمر" value="{{ old('age') }}" >
                             @error('age')
                                 <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>
-
                     <div>
                         <label class="label @error('email') text-red-300 @enderror">البريد الإلكتروني</label>
-                        <input type="email" name="email" class="input @error('email') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="example@email.com" value="{{ old('email') }}" required>
+                        <input type="email" name="email" class="input @error('email') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="example@email.com" value="{{ old('email') }}" >
                         @error('email')
                             <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
                         @enderror
@@ -254,7 +270,6 @@
                             <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
                         @enderror
                     </div>
-
                     <div>
                         <label class="label @error('reason') text-red-300 @enderror">سبب الانضمام</label>
                         <textarea name="reason" rows="2" class="input resize-none @error('reason') border-red-400/80 ring-2 ring-red-400/20 @enderror" placeholder="لماذا تريد الانضمام؟" required>{{ old('reason') }}</textarea>
@@ -392,8 +407,30 @@
                     <i data-lucide="rocket" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 border-none"></i>
                     </button>
                 </form>
+                @else
 
-            </div>
+<div class="glass p-6 rounded-3xl border border-red-500/20">
+
+    <div class="flex flex-col items-center text-center gap-4">
+
+        <i
+            data-lucide="lock"
+            class="w-12 h-12 text-red-400"
+        ></i>
+
+        <div>
+
+            <h3 class="text-xl font-bold text-red-300">
+
+                Registration Closed
+
+            </h3>
+
+            <p class="text-white/60 mt-2">
+
+                This course has reached maximum capacity.
+
+            </p>
 
         </div>
 
@@ -401,6 +438,11 @@
 
 </div>
 
+@endif
+    </div>
+</div>
+</div>
+</div>
 <script>
     lucide.createIcons();
 </script>
