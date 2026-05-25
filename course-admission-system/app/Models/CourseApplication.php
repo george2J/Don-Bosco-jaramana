@@ -26,6 +26,7 @@ class CourseApplication extends Model
         'availability',
         'notes',
         'status',
+        'score',
     ];
 
     protected $casts = [
@@ -223,4 +224,9 @@ class CourseApplication extends Model
                 ApplicationStatus::CANCELLED,
             ], true);
     }
+    public function latestInterview()
+   {
+    return $this->hasOne(Interview::class,'application_id')
+        ->latestOfMany();
+   }
 }

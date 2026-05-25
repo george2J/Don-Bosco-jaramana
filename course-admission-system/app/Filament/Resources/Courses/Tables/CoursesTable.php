@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Courses\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class CoursesTable
@@ -24,10 +24,10 @@ class CoursesTable
                 TextColumn::make('capacity'),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state):string => match ($state) {
+                    ->color(fn (string $state) => match ($state) {
+                        'draft' => 'gray',
                         'open' => 'success',
                         'closed' => 'danger',
-                        'draft' => 'warning',
                         'archived' => 'gray',
                         default => 'gray',
                     }),
@@ -41,10 +41,18 @@ class CoursesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+
                 //
+                SelectFilter::make('status')
+                ->options([
+                    'draft'=>"Draft",
+                    'open'=>'Open',
+                    'closed'=>'Closed',
+                    'archived'=>'Archived'
+                ])
+
             ])
             ->recordActions([
-                ViewAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([

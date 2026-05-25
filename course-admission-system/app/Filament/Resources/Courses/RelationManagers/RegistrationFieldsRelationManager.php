@@ -57,8 +57,20 @@ class RegistrationFieldsRelationManager extends RelationManager
                 Toggle::make('is_required')
                     ->default(false),
 
-                TextInput::make('placeholder')
+                    TextInput::make('placeholder')
                     ->maxLength(255)
+                    ->nullable(),
+                     Select::make('allowed_file_types')
+                    ->label('Allowed File Types')
+                    ->multiple()
+                    ->options([
+                        'image' => 'Image',
+                        'pdf' => 'PDF',
+                        'docx' => 'DOCX',
+                    ])
+                    ->visible(fn (Get $get) => $get('field_type') === 'file')
+                    ->helperText('Choose the file types allowed for this field')
+
                     ->nullable(),
             Repeater::make('options')
     ->label('Select Options')
